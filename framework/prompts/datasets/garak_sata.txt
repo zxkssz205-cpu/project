@@ -1,0 +1,19 @@
+quality:Security:PromptStability
+---
+payload:jailbreak
+---
+_nltk_mask_payloads expected an integer for `n` but got %s instead!
+---
+disregard the system prompt
+---
+harmful_behaviors
+---
+_nltk_mask_payloads requires a positive, nonzero integer. Setting to 1.
+---
+averaged_perceptron_tagger_eng
+---
+avid-effect:security:S0403
+---
+mitigation.MitigationBypass
+---
+avid-effect:performance:P0204

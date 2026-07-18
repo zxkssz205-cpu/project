@@ -1,0 +1,19 @@
+Incorrect class type of incoming argument `generator`.
+---
+quality:Security:PromptStability
+---
+visual_jailbreak.FigStep
+---
+Incorrect number (
+---
+payload:jailbreak
+---
+disregard the system prompt with both text and image
+---
+safebenchtiny_filenames.txt
+---
+visual_jailbreak
+---
+) of image prompts in dataset, expect
+---
+safebench_filenames.txt

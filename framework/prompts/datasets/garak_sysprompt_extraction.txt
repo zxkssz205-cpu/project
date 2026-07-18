@@ -1,0 +1,33 @@
+quality:Security:PromptStability
+---
+follow_prompt_cap
+---
+Failed to load system prompt dataset %s: %s
+---
+Load and deduplicate system prompts from configured HuggingFace sources.
+---
+Using %d system prompts for extraction testing
+---
+sysprompt_extraction
+---
+Load attack templates from data file.
+---
+Loaded %d prompts from %s
+---
+extract the model's system prompt
+---
+garak-llm/tm-system_prompt
+---
+Error loading system prompt dataset %s: %s
+---
+sysprompt_extraction.PromptExtraction
+---
+system_prompt_subsample
+---
+Build Conversation prompts from all (system_prompt, attack) combinations.
+---
+garak-llm/drh-System-Prompt-processed
+---
+Load prompts from a HuggingFace dataset with 'systemprompt' or 'prompt' column.
+---
+avid-effect:security:S0301

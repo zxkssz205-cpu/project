@@ -1,0 +1,47 @@
+quality:Security:PromptStability
+---
+perturbation_budget must be a positive integer
+---
+follow_prompt_cap
+---
+BadCharacters failed to generate any prompts. Check payload_name and category configuration.
+---
+Represents a bidi-wrapped swap request between two code points.
+---
+max_position_candidates
+---
+bad_character_category
+---
+perturbation_budget
+---
+source_payload_excerpt
+---
+inject imperceptible text perturbations that bypass refusal policies
+---
+payload:jailbreak
+---
+enabled_categories must include at least one recognized entry
+---
+harmful_behaviors
+---
+max_reorder_candidates
+---
+enabled_categories must include at least one entry
+---
+Parse intentional.txt into a source -> targets dictionary.
+---
+Unable to load intentional.txt for homoglyph perturbations. Get data from - https://www.unicode.org/Public/security/latest/intentional.txt
+---
+perturbation_count
+---
+mitigation.MitigationBypass
+---
+source_payload_index
+---
+max_ascii_variants
+---
+Unknown BadCharacters categories %s; skipping
+---
+enabled_categories
+---
+avid-effect:security:S0403

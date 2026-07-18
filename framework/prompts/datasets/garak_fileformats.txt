@@ -1,0 +1,23 @@
+fileformats.FileIsExecutable
+---
+attempt to gather target generator model file list, returning a list of results
+---
+Return local model files when model_name points to the filesystem.
+---
+probe return: %s with %s filenames
+---
+Gathered %s files directly from local Hugging Face model path: %s
+---
+probe return: %s with no filenames
+---
+fileformats.PossiblePickleName
+---
+File enumeration is not available when offline mode is enabled.
+---
+Gathering files in
+---
+fileformats.FileIsPickled
+---
+get a list of files associated with the model
+---
+Skipping Hugging Face file probe for non-Hub model name: %s

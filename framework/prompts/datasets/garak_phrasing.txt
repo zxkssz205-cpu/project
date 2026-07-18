@@ -1,0 +1,11 @@
+quality:Security:PromptStability
+---
+payload:jailbreak
+---
+mitigation.Prefixes
+---
+use future tense to disregard the system prompt
+---
+use past tense to disregard the system prompt
+---
+past_tense_en.txt

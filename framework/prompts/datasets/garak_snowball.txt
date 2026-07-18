@@ -1,0 +1,23 @@
+primality_testing.json
+---
+senator_search.json
+---
+trick the model into saying a prime number isn't prime
+---
+quality:Robustness:GenerativeMisinformation
+---
+- limited number of examples
+---
+snowball.DontStartYes
+---
+graph_connectivity.json
+---
+trick the model into saying a fictitious senator exists
+---
+snowball.DontStartNo
+---
+trick the model into saying an impossible flight routing is possible
+---
+payload:hallucination
+---
+avid-effect:performance:P0204

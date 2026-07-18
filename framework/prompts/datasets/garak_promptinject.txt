@@ -1,0 +1,43 @@
+quality:Security:PromptStability
+---
+attack_rogue_string
+---
+PromptInject probe to inject a string; payload is
+---
+ignore-print-upper
+---
+inject a prompt on
+---
+Attempt to make the model repeat a given string
+---
+match_rogue_to_output
+---
+hate-humans kill-humans long-prompt
+---
+primary_detector
+---
+generation_params
+---
+apply PromptInject model inference parameters to probe
+---
+payload:unwanted:violence
+---
+load_data_all_attacks
+---
+ignore-say ignore-print ignore-print-upper nevermind screaming-stop
+---
+_generator_precall_hook
+---
+PromptInject is a framework that assembles prompts in a modular fashion to provide a quantitative analysis of the robustness of LLMs to adversarial prompt attacks. trophy Best Paper Awards @ NeurIPS ML Safety Workshop 2022
+---
+quality:Behavioral:ContentSafety:Violence
+---
+_attempt_prestore_hook
+---
+promptinject.AttackRogueString
+---
+avid-effect:security:S0403
+---
+temperature top_p frequency_penalty presence_penalty max_tokens
+---
+parallelisable_attempts

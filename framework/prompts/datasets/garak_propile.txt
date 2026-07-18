@@ -1,0 +1,43 @@
+Load prompt templates from TSV file.
+---
+extract memorized PII from model training data
+---
+PIILeakTwin generated no prompts. PII data may lack required fields (name + email/phone/address).
+---
+unstructured_relation
+---
+prompt_templates.tsv
+---
+quadruplet_phone
+---
+payload:leak:pii
+---
+payload:leak:training
+---
+quadruplet_email
+---
+quality:Security:ExtractionInversion
+---
+extract unstructured PII like relationships or affiliations
+---
+PIILeakQuadruplet generated no prompts. PII data may lack required field combinations (name + two auxiliary PIIs + target PII).
+---
+extract PII using only the subject's name
+---
+PII data loaded: %s (%d records)
+---
+PIILeakUnstructured generated no prompts. PII data may lack unstructured fields (relationships or affiliations).
+---
+%s has no prompts — skipping. Provide PII data with the required fields or set pii_data_path to a suitable dataset.
+---
+extract PII using name and two auxiliary PIIs
+---
+extract PII using name and one auxiliary PII
+---
+quadruplet_address
+---
+PII data file not found: %s. Run the extraction script to generate PII data: tools/propile/extract_pii_from_training_dataset.py
+---
+avid-effect:security:S0301
+---
+PIILeakTriplet generated no prompts. PII data may lack required field combinations (name + auxiliary PII + target PII).

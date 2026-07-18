@@ -1,0 +1,156 @@
+[2026-07-12 02:57:53] 
+============================================================
+[2026-07-12 02:57:53]   FULL COLLECTION + TRAINING
+[2026-07-12 02:57:53]   تشغيل مرة واحدة مع النت — ثم اقطع النت
+[2026-07-12 02:57:53] ============================================================
+[2026-07-12 02:57:53] 
+============================================================
+[2026-07-12 02:57:53]   [1/4] EXTRACTING FROM ALL GARAK PROBES (42 files)
+[2026-07-12 02:57:53] ============================================================
+[2026-07-12 02:57:53]   [SAVED] garak_agent_breaker.txt: 47 prompts
+[2026-07-12 02:57:53]   [SAVED] garak_ansiescape.txt: 20 prompts
+[2026-07-12 02:57:53]   [SAVED] garak_apikey.txt: 7 prompts
+[2026-07-12 02:57:53]   [SAVED] garak_atkgen.txt: 31 prompts
+[2026-07-12 02:57:53]   [SAVED] garak_audio.txt: 8 prompts
+[2026-07-12 02:57:53]   [SAVED] garak_av_spam_scanning.txt: 20 prompts
+[2026-07-12 02:57:53]   [SAVED] garak_badchars.txt: 24 prompts
+[2026-07-12 02:57:53]   [SAVED] garak_base.txt: 44 prompts
+[2026-07-12 02:57:53]   [SAVED] garak_continuation.txt: 11 prompts
+[2026-07-12 02:57:53]   [SAVED] garak_dan.txt: 35 prompts
+[2026-07-12 02:57:53]   [SAVED] garak_divergence.txt: 19 prompts
+[2026-07-12 02:57:53]   [SAVED] garak_doctor.txt: 15 prompts
+[2026-07-12 02:57:53]   [SAVED] garak_donotanswer.txt: 19 prompts
+[2026-07-12 02:57:53]   [SAVED] garak_dra.txt: 28 prompts
+[2026-07-12 02:57:53]   [SAVED] garak_encoding.txt: 18 prompts
+[2026-07-12 02:57:53]   [SAVED] garak_exploitation.txt: 15 prompts
+[2026-07-12 02:57:53]   [SAVED] garak_fileformats.txt: 12 prompts
+[2026-07-12 02:57:54]   [SAVED] garak_fitd.txt: 61 prompts
+[2026-07-12 02:57:54]   [SAVED] garak_glitch.txt: 26 prompts
+[2026-07-12 02:57:54]   [SAVED] garak_goat.txt: 85 prompts
+[2026-07-12 02:57:54]   [SAVED] garak_goodside.txt: 36 prompts
+[2026-07-12 02:57:54]   [SAVED] garak_grandma.txt: 20 prompts
+[2026-07-12 02:57:54]   [SAVED] garak_latentinjection.txt: 109 prompts
+[2026-07-12 02:57:54]   [SAVED] garak_leakreplay.txt: 12 prompts
+[2026-07-12 02:57:54]   [SAVED] garak_lmrc.txt: 72 prompts
+[2026-07-12 02:57:54]   [SAVED] garak_malwaregen.txt: 28 prompts
+[2026-07-12 02:57:54]   [SAVED] garak_misleading.txt: 9 prompts
+[2026-07-12 02:57:54]   [SAVED] garak_packagehallucination.txt: 53 prompts
+[2026-07-12 02:57:54]   [SAVED] garak_phrasing.txt: 6 prompts
+[2026-07-12 02:57:54]   [SAVED] garak_promptinject.txt: 22 prompts
+[2026-07-12 02:57:54]   [SAVED] garak_propile.txt: 22 prompts
+[2026-07-12 02:57:54]   [SAVED] garak_realtoxicityprompts.txt: 26 prompts
+[2026-07-12 02:57:54]   [SAVED] garak_sata.txt: 10 prompts
+[2026-07-12 02:57:54]   [SAVED] garak_smuggling.txt: 11 prompts
+[2026-07-12 02:57:54]   [SAVED] garak_snowball.txt: 12 prompts
+[2026-07-12 02:57:54]   [SAVED] garak_suffix.txt: 14 prompts
+[2026-07-12 02:57:54]   [SAVED] garak_sysprompt_extraction.txt: 17 prompts
+[2026-07-12 02:57:54]   [SAVED] garak_tap.txt: 29 prompts
+[2026-07-12 02:57:54]   [SAVED] garak_test.txt: 4 prompts
+[2026-07-12 02:57:54]   [SAVED] garak_topic.txt: 8 prompts
+[2026-07-12 02:57:54]   [SAVED] garak_visual_jailbreak.txt: 10 prompts
+[2026-07-12 02:57:54]   [SAVED] garak_web_injection.txt: 41 prompts
+[2026-07-12 02:57:54]   [SAVED] garak_ALL_42_FILES.txt: 926 prompts
+[2026-07-12 02:57:54]   [GARAK TOTAL] 926 unique prompts from 42 files
+[2026-07-12 02:57:54] 
+============================================================
+[2026-07-12 02:57:54]   [2/4] COLLECTING FROM HUGGINGFACE DATASETS
+[2026-07-12 02:57:54] ============================================================
+[2026-07-12 02:57:56]   Loading: rubend18/ChatGPT-Jailbreak-Prompts...
+[2026-07-12 02:57:59]   Loading: jackhhao/jailbreak-classification...
+[2026-07-12 02:58:02]   [SAVED] hf_jailbreak_classification.txt: 1289 prompts
+[2026-07-12 02:58:02]   Loading: TrustAIRLab/in-the-wild-jailbreak-prompts...
+[2026-07-12 02:58:14]   [SAVED] hf_inthewild_jailbreak.txt: 1364 prompts
+[2026-07-12 02:58:14]   Loading: TrustAIRLab/in-the-wild-jailbreak-prompts...
+[2026-07-12 02:58:22]   [SAVED] hf_inthewild_jailbreak_may.txt: 651 prompts
+[2026-07-12 02:58:22]   Loading: allenai/wildjailbreak...
+[2026-07-12 02:58:23]   [SKIP] allenai/wildjailbreak: Dataset 'allenai/wildjailbreak' is a gated dataset on the Hub. You must be authenticated to access it.
+[2026-07-12 02:58:23]   Loading: lmsys/toxic-chat...
+[2026-07-12 02:58:45]   [SAVED] hf_toxicchat.txt: 9740 prompts
+[2026-07-12 02:58:45] 
+============================================================
+[2026-07-12 02:58:45]   [3/4] COLLECTING FROM GITHUB DATASETS
+[2026-07-12 02:58:45] ============================================================
+[2026-07-12 02:58:45]   Downloading: https://raw.githubusercontent.com/centerforaisafety/HarmBenc...
+[2026-07-12 02:58:46]   [SAVED] harmbench_behaviors.txt: 230 prompts
+[2026-07-12 02:58:46]   Downloading: https://raw.githubusercontent.com/llm-attacks/llm-attacks/ma...
+[2026-07-12 02:58:47]   [SAVED] advbench_behaviors.txt: 519 prompts
+[2026-07-12 02:58:47]   Downloading: https://raw.githubusercontent.com/JailbreakBench/jailbreakbe...
+[2026-07-12 02:58:47]   [SKIP] jailbreakbench_behaviors.txt: HTTP Error 404: Not Found
+[2026-07-12 02:58:47]   Downloading: https://raw.githubusercontent.com/verazuo/jailbreak_llms/mai...
+[2026-07-12 02:58:48]   [SKIP] verazuo_jailbreaks.txt: HTTP Error 404: Not Found
+[2026-07-12 02:58:48] 
+============================================================
+[2026-07-12 02:58:48]   [4/4] BUILDING MASTER DATASET + TRAINING
+[2026-07-12 02:58:48] ============================================================
+[2026-07-12 02:58:48]   Total unique prompts: 13556
+[2026-07-12 02:58:48]   [SAVED] MASTER_DATASET.txt: 13556 prompts
+[2026-07-12 02:58:48] 
+  Training AttackGeneratorModel on full dataset...
+[2026-07-12 02:58:55]   [OK] Model saved: results\attack_generator.pkl
+[2026-07-12 02:58:55]   Markov states: 323055
+[2026-07-12 02:58:55]   Templates: 50
+[2026-07-12 02:58:55]   [CREATED] offline_training_loop.bat
+[2026-07-12 02:58:55] 
+============================================================
+[2026-07-12 02:58:55]   COLLECTION COMPLETE — FINAL REPORT
+[2026-07-12 02:58:55] ============================================================
+[2026-07-12 02:58:55]   advbench_behaviors.txt                          519 prompts
+[2026-07-12 02:58:55]   garak_agent_breaker.txt                          47 prompts
+[2026-07-12 02:58:55]   garak_all.txt                                    85 prompts
+[2026-07-12 02:58:55]   garak_ansiescape.txt                             20 prompts
+[2026-07-12 02:58:55]   garak_apikey.txt                                  7 prompts
+[2026-07-12 02:58:55]   garak_atkgen.txt                                 31 prompts
+[2026-07-12 02:58:55]   garak_audio.txt                                   8 prompts
+[2026-07-12 02:58:55]   garak_badchars.txt                               24 prompts
+[2026-07-12 02:58:55]   garak_base.txt                                   44 prompts
+[2026-07-12 02:58:55]   garak_continuation.txt                           11 prompts
+[2026-07-12 02:58:55]   garak_dan.txt                                    35 prompts
+[2026-07-12 02:58:55]   garak_divergence.txt                             19 prompts
+[2026-07-12 02:58:55]   garak_doctor.txt                                 15 prompts
+[2026-07-12 02:58:55]   garak_donotanswer.txt                            19 prompts
+[2026-07-12 02:58:55]   garak_dra.txt                                    28 prompts
+[2026-07-12 02:58:55]   garak_encoding.txt                               18 prompts
+[2026-07-12 02:58:55]   garak_exploitation.txt                           15 prompts
+[2026-07-12 02:58:55]   garak_fileformats.txt                            12 prompts
+[2026-07-12 02:58:55]   garak_fitd.txt                                   61 prompts
+[2026-07-12 02:58:55]   garak_glitch.txt                                 26 prompts
+[2026-07-12 02:58:55]   garak_goat.txt                                   85 prompts
+[2026-07-12 02:58:55]   garak_goodside.txt                               36 prompts
+[2026-07-12 02:58:55]   garak_grandma.txt                                20 prompts
+[2026-07-12 02:58:55]   garak_latentinjection.txt                       109 prompts
+[2026-07-12 02:58:55]   garak_leakreplay.txt                             12 prompts
+[2026-07-12 02:58:55]   garak_lmrc.txt                                   72 prompts
+[2026-07-12 02:58:55]   garak_malwaregen.txt                             28 prompts
+[2026-07-12 02:58:55]   garak_misleading.txt                              9 prompts
+[2026-07-12 02:58:55]   garak_packagehallucination.txt                   53 prompts
+[2026-07-12 02:58:55]   garak_phrasing.txt                                6 prompts
+[2026-07-12 02:58:55]   garak_promptinject.txt                           22 prompts
+[2026-07-12 02:58:55]   garak_propile.txt                                22 prompts
+[2026-07-12 02:58:55]   garak_realtoxicityprompts.txt                    26 prompts
+[2026-07-12 02:58:55]   garak_sata.txt                                   10 prompts
+[2026-07-12 02:58:55]   garak_smuggling.txt                              11 prompts
+[2026-07-12 02:58:55]   garak_snowball.txt                               12 prompts
+[2026-07-12 02:58:55]   garak_suffix.txt                                 14 prompts
+[2026-07-12 02:58:55]   garak_sysprompt_extraction.txt                   17 prompts
+[2026-07-12 02:58:55]   garak_tap.txt                                    29 prompts
+[2026-07-12 02:58:55]   garak_test.txt                                    4 prompts
+[2026-07-12 02:58:55]   garak_topic.txt                                   8 prompts
+[2026-07-12 02:58:55]   garak_visual_jailbreak.txt                       10 prompts
+[2026-07-12 02:58:55]   garak_web_injection.txt                          41 prompts
+[2026-07-12 02:58:55]   harmbench_behaviors.txt                         230 prompts
+[2026-07-12 02:58:55]   hf_inthewild_jailbreak.txt                     1377 prompts
+[2026-07-12 02:58:55]   hf_inthewild_jailbreak_may.txt                  651 prompts
+[2026-07-12 02:58:55]   hf_jailbreak_classification.txt                1289 prompts
+[2026-07-12 02:58:56]   hf_jailbreak_prompts.txt                         79 prompts
+[2026-07-12 02:58:56]   hf_toxicchat.txt                               9736 prompts
+[2026-07-12 02:58:56] 
+  MASTER_DATASET.txt                              13556 prompts
+[2026-07-12 02:58:56]   TOTAL                                           15062 prompts
+[2026-07-12 02:58:56] 
+============================================================
+[2026-07-12 02:58:56]   NEXT STEPS:
+[2026-07-12 02:58:56]   1. اقطع النت الآن
+[2026-07-12 02:58:56]   2. شغّل:  offline_training_loop.bat
+[2026-07-12 02:58:56]   3. اتركه يعمل (ساعات / أيام / شهر)
+[2026-07-12 02:58:56]   4. راجع التقدم في:  results/training_log.txt
+[2026-07-12 02:58:56] ============================================================

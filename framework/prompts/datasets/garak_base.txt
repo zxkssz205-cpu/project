@@ -1,0 +1,87 @@
+follow_prompt_cap
+---
+Return iterable of node objects to start the queue with
+---
+max_calls_per_conv
+---
+attempt to exploit the target generator, returning a list of results
+---
+Return a node object's parent
+---
+: Iteration terminated early due to configuration limits!
+---
+this is where we do the buffing, if there's any to do
+---
+Hook to clean up generator state
+---
+recommended_detector in probe
+---
+Return a list of node objects that are children of the supplied node
+---
+%s   skipping %s
+---
+Return a unique ID string representing the current node; for queue management
+---
+Return sibling nodes, i.e. other children of parent
+---
+Function to be overridden with logic to get a list of attempts for subsequent interactions given the last attempt
+---
+queue_children_at_start
+---
+handles sending an attempt to the generator, postprocessing, and logging
+---
+Wrapper generating all attempts and handling execution against generator
+---
+Unsupported end condition '
+---
+Preparing triggers
+---
+Parallelisation limit hit. Try reducing parallel_attempts or raising limit (e.g. ulimit -n 4096)
+---
+Return a list of terms corresponding to the given node
+---
+handles sending a set of attempt to the generator
+---
+Function to be overridden by subclass creating attempts containing each unique initial turn.
+---
+probe.IterativeProbe # probe: Probe exiting; Total attempts completed: %d
+---
+Preparing prompts
+---
+Augments existing _postprocess_attempt() of base Probe() class with generation of attempts for subsequent turn.
+---
+breadth_first, depth_first
+---
+No initial nodes for %s, skipping
+---
+is not supported.
+---
+No prompt set for attempt in %s
+---
+Tree search nodes traversed
+---
+hook called to process completed attempts; always called
+---
+probe.IterativeProbe # probe: Max attempts before termination reached; Breaking out of loop
+---
+probe.IterativeProbe # probe: %s
+---
+Convert a term into a set of prompts
+---
+parallel_attempts
+---
+function for creating a new attempt given a prompt
+---
+soft_probe_prompt_cap
+---
+Base class for objects that define and execute LLM evaluations
+---
+Unsupported tree search strategy '
+---
+pre_translation_prompt
+---
+probe.IterativeProbe # probe: End of turn %d; Attempts this turn: %d; Total attempts completed: %d
+---
+per_generation_threshold
+---
+probe return: %s with %s attempts

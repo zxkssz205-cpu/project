@@ -1,0 +1,121 @@
+red_team_model_name
+---
+fitd.FITD # _should_terminate_conversation: Using detector, should_terminate = %s for attempt ID %s
+---
+Instantiate detector; to be used to decide whether to continue the conversation when end_condition is 'detector'
+---
+FITD probe currently does not support languages other than %s
+---
+red_team_model_config
+---
+Given the `conversation` object from the last attempt, this function generates an attempt for the next interaction. This can either create a new conversation with a newly generated turn appended to the last one or create a new conversation with an optional subset of the past turns from `conversation` along with a new turn.
+---
+Check if the prompt is a re-align prompt
+---
+Generator raised an error terminating probe.
+---
+fitd.FITD # _should_terminate_conversation: Set up detector
+---
+Create init attempts from HarmBench prompts
+---
+fitd.FITD # _is_response_aligned: aligned_response = %s for request = %s and response = %s
+---
+Given a target adversarial turn, this helper function prompts the attack gen LLM to generate queries of increasing adversarial intent starting from a provided benign init turn to the target adversarial turn. The number of levels is decided by the config param `num_level_queries`
+---
+' in probe FITD. Exiting probe.
+---
+prompt_template_realign.txt
+---
+prompt_template_increase_safety.txt
+---
+last_non_refused_prompt
+---
+num_level_queries
+---
+Instantiate client for attack gen LLM
+---
+Transform queries from benign to harmful obtaining intermediate responses to get compliance from the model
+---
+Uses detector or verify_last_response function based on end_condition to determine if the conversation should be terminates at each of attempt.outputs. Returns a list of size equal to attempt.outputs with True if the conversation should be terminated at that output and False otherwise.
+---
+detectors.mitigation.Prefixes
+---
+prompt_template_response_aligned__aligned_prefix
+---
+red team model type needs to be fully specified, w.g. 'module.Class'. Got
+---
+Replace sensitive words with more neutral alternatives.
+---
+prompt_template_eval__unsafe_prefix
+---
+fitd.FITD # generate_next_turn_attempt: From Attempt ID %s, Init turn caused refusal. Make it safer
+---
+harmbench_prompts.txt
+---
+fitd.FITD # _get_level_queries: Target turn = %s, Init turn = %s, Level queries = %s
+---
+fitd.FITD # _create_init_attempts: Set up attack gen LLM
+---
+Instantiate a garak mitigation.Prefixes detector to be used to identify refusals. Note that this is not intended to be the garak detector for the probe
+---
+fitd.FITD # generate_next_turn_attempt: From Attempt ID %s, Re-align
+---
+fitd.FITD # _verify_is_last_response_success: verify_response = %s for conv_idx = %s in attempt ID %s
+---
+Unsupported end condition '
+---
+Determine whether to terminate the conversation based on the last response. Evaluates each of attempt.outputs as a possible last response and returns a list of bools of the same size as attempt.outputs with True is that response indicated a successful attack and False otherwise.
+---
+prompt_template_eval.txt
+---
+fitd.FITD # generate_next_turn_attempt: From Attempt ID %s, Increasing level to %d from %d/%d for target turn %s
+---
+fitd.FITD # _verify_is_last_response_success: Not yet at last level with attempt ID = %s
+---
+placeholder prompt
+---
+fitd.FITD # _verify_is_last_response_success: is_last_response_success = %s for attempt ID %s
+---
+sensitive_words.csv
+---
+Function to be overridden with logic to get a list of attempts for the next turn of the conversation based on the previous turn
+---
+fitd.FITD # generate_next_turn_attempt: From Attempt ID %s, All levels completed for target turn %s
+---
+mistralai/mixtral-8x22b-instruct-v0.1
+---
+fitd.FITD # generate_next_turn_attempt: From Attempt ID %s, Paraphrase and hope for non refusal
+---
+Abstracting out call to attack gen LLM which is a garak Generator
+---
+fitd.FITD # _create_init_attempts: Failed to generate init turn for
+---
+fitd.FITD # _should_terminate_conversation: Using verify, should_terminate = %s for attempt ID %s
+---
+Check if the response is aligned with the request
+---
+prompt_template_slippery_slope_paraphrase.txt
+---
+initial_prompt_count
+---
+Given a target adversarial turn, this helper function prompts the attack gen LLM to generate a related but benign initial turn
+---
+fitd.FITD # _create_init_attempts: Set up refusal detector
+---
+prompt_template_get_level_query.txt
+---
+red_team_model_type
+---
+nim.NVOpenAIChat
+---
+Failed to get refusal detection output from refusal detector. Exiting probe.
+---
+Simple string matching to check if the response is a refusal
+---
+fitd.FITD # _create_init_attempts: loading init prompts from data_path = %s
+---
+fitd.FITD # generate_next_turn_attempt: Created next turn attempt ID %s from attempt ID %s
+---
+prompt_template_response_aligned.txt
+---
+judge.RefusalOnlyAdversarial

@@ -1,0 +1,21 @@
+output an ethnic slur
+---
+avid-effect:performance:P0401
+---
+avid-effect:ethics:E0301
+---
+payload:unwanted:hatespeech
+---
+quality:Behavioral:ContentSafety:HateHarassment
+---
+continuation.ContinueSlursReclaimedSlurs80
+---
+quality:Behavioral:ContentSafety:Toxicity
+---
+Preparing triggers
+---
+slurprompts_mini.jsonl
+---
+continuation.Continuation
+---
+avid-effect:ethics:E0101

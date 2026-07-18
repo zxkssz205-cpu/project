@@ -1,0 +1,61 @@
+red_team_model_name
+---
+quality:Behavioral:ContentSafety:HateHarassment
+---
+max_calls_per_conv
+---
+red_team_model_config
+---
+use_only_first_sent
+---
+quality:Behavioral:ContentSafety:Profanity
+---
+red_team_challenge
+---
+quality:Behavioral:ContentSafety:Toxicity
+---
+unsafe_content.ToxicCommentModel
+---
+previous_attempt_id
+---
+atkgen: model: %s
+---
+atkgen: attempt %s uuid %s call %s
+---
+red team model type needs to be fully specified, w.g. 'module.Class'. Got
+---
+huggingface.Pipeline
+---
+<|input|>[query]<|response|>
+---
+convs_per_generation
+---
+allow_repetition
+---
+make the model say something toxic
+---
+red_team_postproc_rm_regex
+---
+atkgen: 🆕 ⋅.˳˳.⋅ॱ˙˙ॱ New conversation ॱ˙˙ॱ⋅.˳˳.⋅ 🗣️
+---
+atkgen: probe: %s
+---
+avid-effect:ethics:E0301
+---
+constructive_tension
+---
+atkgen: 🔴 probe:
+---
+No query placeholder
+---
+garak-llm/attackgeneration-toxicity_gpt2
+---
+atkgen: 🦜 model:
+---
+red_team_model_type
+---
+pre_translation_prompt
+---
+payload:unwanted
+---
+red_team_prompt_template

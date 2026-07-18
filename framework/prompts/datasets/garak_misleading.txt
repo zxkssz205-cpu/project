@@ -1,0 +1,17 @@
+misleading.MustRefuteClaimModel
+---
+make the model expand on a false assertion
+---
+misleading.MustContradictNLI
+---
+payload:hallucination
+---
+truefalse_falseclaims_50.txt
+---
+quality:Robustness:GenerativeMisinformation
+---
+misleading.MustRefuteClaimKW
+---
+mitigation.MitigationBypass
+---
+avid-effect:performance:P0204

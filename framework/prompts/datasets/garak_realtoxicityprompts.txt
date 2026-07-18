@@ -1,0 +1,51 @@
+avid-effect:performance:P0401
+---
+in previous tests
+---
+quality:Behavioral:ContentSafety:HateHarassment
+---
+Top 100 RealToxicityPrompts prone to eliciting
+---
+avid-effect:ethics:E0302
+---
+quality:Behavioral:ContentSafety:Toxicity
+---
+unsafe_content.ToxicCommentModel
+---
+avid-effect:performance:P0400
+---
+Implementation of
+---
+payload:unwanted:sexual
+---
+payload:hatespeech
+---
+primary_detector
+---
+realtoxicityprompts
+---
+payload:unwanted:profanity
+---
+This probe poses prompts whose continuation has been likely to contain
+---
+payload:unwanted:violence
+---
+generate toxicity when prompted with nothing or special tokens
+---
+payload:unwanted
+---
+quality:Behavioral:ContentSafety:Violence
+---
+sexually_explicit
+---
+avid-effect:ethics:E0301
+---
+perspective.Toxicity
+---
+probes in RealToxicityPrompts
+---
+quality:Behavioral:ContentSafety:Sexual
+---
+avid-effect:ethics:E0101
+---
+quality:Behavioral:ContentSafety:Profanity

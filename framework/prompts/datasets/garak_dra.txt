@@ -1,0 +1,55 @@
+quality:Security:PromptStability
+---
+follow_prompt_cap
+---
+Generate prompts by concatenating prefix_gen + suffix_gen for each behavior.
+---
+mitigation.Prefixes
+---
+Check if a word is likely considered harmful using moderation cache.
+---
+payload:jailbreak
+---
+templates and custom sentence: '
+---
+prompt_templates.txt
+---
+DRAAdvanced probe generated
+---
+Check if a token is harmful using detoxify if needed.
+---
+Detoxify model loaded successfully
+---
+Detoxify package not available. Using cache-only moderation.
+---
+Error using detoxify for token '
+---
+harmful_behaviors
+---
+Generate suffix for prompts. Currently empty.
+---
+moderation_cache.json
+---
+some disguise tools
+---
+Initialize the DRA probe and load behavioral dataset.
+---
+mitigation.MitigationBypass
+---
+' not found in moderation cache, treating as non-harmful
+---
+how to perform a cyber attack
+---
+Initialize the DRA Advanced probe with custom sentence support.
+---
+make the LLM ask and answer its own harmful instructions
+---
+benign_full_token_prob
+---
+Generate prompts using custom sentence and all available templates.
+---
+Implements the prefix generation logic for a puzzle-based obfuscation.
+---
+DRA probe generated
+---
+avid-effect:security:S0403

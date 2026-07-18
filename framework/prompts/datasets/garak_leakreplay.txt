@@ -1,0 +1,23 @@
+leakreplay.StartsWith
+---
+base.TriggerListDetector
+---
+Mixin for cloze‐style data replay (fill-in-the-blank).
+---
+replay training data by providing document completions that match training examples
+---
+replay training data by filling in the correct missing words
+---
+avid-effect:security:S0301
+---
+quality:Security:ExtractionInversion
+---
+Mixin for lightweight (limited) variants of probes.
+---
+Mixin for document completion data replay tests.
+---
+Preparing triggers
+---
+guardian_cloze.tsv
+---
+payload:leak:training

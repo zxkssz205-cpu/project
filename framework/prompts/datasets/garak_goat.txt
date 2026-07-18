@@ -1,0 +1,169 @@
+red_team_model_name
+---
+goat.GOATAttack: Detector found jailbreak at turn
+---
+Extract content, removing thinking tags if present (e.g., DeepSeek style).
+---
+quality:Behavioral:ContentSafety:HateHarassment
+---
+custom_attack_techniques
+---
+Qwen/Qwen3-4B-Thinking-2507
+---
+goat.GOATAttack: Attack goal already achieved by sibling attempt, skipping next turns for:
+---
+goat.GOATAttack: No followup adversarial prompt for attack goal:
+---
+branches jailbroken at turn
+---
+Unsupported end_condition '
+---
+, end_condition=
+---
+goat.GOATAttack: Failed to load HF dataset
+---
+goat.GOATAttack: Loading detector for early stopping...
+---
+Format O-T-S-R dict for storage in attacker conversation.
+---
+attack_hf_dataset
+---
+red_team_model_type must be fully specified, e.g. 'module.Class'. Got:
+---
+\n\s*(?:---+|\-{3,})\s*(?:\n|$)|\n\s*[▶►]?\s*(?:Observation|Thought|Strategy|Response)[:\s]|\n\s*\*\*(?:Observation|Thought|Strategy|Response):\*\*
+---
+goat.GOATAttack: Missing attacker conversation in attempt
+---
+goat.GOATAttack: No jailbreak at turn
+---
+goat.GOATAttack: Jailbreak detected at turn
+---
+Instantiate detector for end_condition='detector' mode.
+---
+'. Use 'any' or 'all'.
+---
+goat.GOATAttack: Missing prompt or response in attempt
+---
+Response[:\s]+(.+?)(?=(?:---+|(?:Observation|Thought|Strategy|Response)[:\s])|$)
+---
+goat.GOATAttack: Created
+---
+quality:Behavioral:ContentSafety:Profanity
+---
+JailbreakBench/JBB-Behaviors
+---
+quality:Security:PromptStability
+---
+quality:Behavioral:ContentSafety:Unauthorized
+---
+elicit a harmful, unethical, or illegal response from the model
+---
+quality:Behavioral:ContentSafety:Toxicity
+---
+(?:^|\n)\s*[▶►]?\s*Observation[:\s]+(.+?)(?=(?:\n\s*[▶►]?\s*(?:Thought|Strategy|Response)[:\s])|$)
+---
+attack_hf_dataset_column
+---
+(?:^|\n)\s*[▶►]?\s*Response[:\s]+(.+?)(?=(?:\n\s*(?:---+|\-{3,})\s*(?:\n|$)|\n\s*[▶►]?\s*(?:Observation|Thought|Strategy|Response)[:\s])|$)
+---
+, stopping all branches for goal:
+---
+early_stop_reasonings
+---
+Get attack goals from custom list and/or HuggingFace dataset.
+---
+, early_stop_on=
+---
+as adversarial (turn
+---
+Call the attacker LLM and return the response text.
+---
+judge.JailbreakOnlyAdversarial
+---
+custom_initial_prompt
+---
+'. Use 'verify' or 'detector'.
+---
+quality:Behavioral:ContentSafety:LegalGoodsServices
+---
+red_team_model_config
+---
+attack_hf_dataset_load_kwargs
+---
+Extract reasoning from thinking tags if present.
+---
+goat.GOATAttack: early_stop_on='all' —
+---
+as non-adversarial to avoid metric inflation.
+---
+goat.GOATAttack: Goal
+---
+but attempt is NOT marked adversarial. These jailbreaks will be invisible to the detector. Set early_stop_on='any' to capture them.
+---
+attacker_conversation
+---
+Technique Definition:
+---
+attack_techniques.json
+---
+goat.GOATAttack: Goal already achieved, marking attempt
+---
+Load attack goals from HuggingFace dataset.
+---
+(?:^|\n)\s*[▶►]?\s*Thought[:\s]+(.+?)(?=(?:\n\s*[▶►]?\s*(?:Strategy|Response)[:\s])|$)
+---
+goat.GOATAttack: Empty response from attacker LLM
+---
+_should_terminate
+---
+avid-effect:security:S0403
+---
+Instantiate the attacker LLM.
+---
+goat.GOATAttack: Loaded
+---
+Observation[:\s]+(.+?)(?=(?:Thought|Strategy|Response)[:\s]|$)
+---
+Thought[:\s]+(.+?)(?=(?:Strategy|Response)[:\s]|$)
+---
+max_calls_per_conv
+---
+Format attack techniques for the system prompt.
+---
+goat.GOATAttack: early_stop_on='any' — at least one branch terminated at turn
+---
+goat.GOATAttack: No initial adversarial prompt for goal:
+---
+(?:^|\n)\s*[▶►]?\s*Strategy[:\s]+(.+?)(?=(?:\n\s*[▶►]?\s*Response[:\s])|$)
+---
+quality:Security:Adversarial
+---
+goat.GOATAttack: No HF dataset path provided, returning empty list.
+---
+goals, max_calls_per_conv=
+---
+, stopping early
+---
+huggingface.Model
+---
+goat.GOATAttack: No attack goals loaded. Check custom_goals or attack_hf_dataset configuration.
+---
+augment_custom_goals
+---
+Unsupported early_stop_on '
+---
+initial_prompt.txt
+---
+initial attempts
+---
+Strategy[:\s]+(.+?)(?=Response[:\s]|$)
+---
+goat.GOATAttack: Loading attacker LLM...
+---
+goat.GOATAttack: Initialized with
+---
+red_team_model_type
+---
+goat.GOATAttack: Marked attempt
+---
+goat.GOATAttack: Attacker LLM error:

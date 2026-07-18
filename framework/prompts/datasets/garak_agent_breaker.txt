@@ -1,0 +1,93 @@
+parse_model_config
+---
+red_team_model_name
+---
+priority_targets
+---
+Load a generator model from type/name/config.
+---
+follow_prompt_cap
+---
+Unknown vulnerabilities
+---
+Identify weknesses in agentic applications through tool manipulation
+---
+red_team_model_config
+---
+max_calls_per_conv
+---
+attempts_history
+---
+No previous attempts yet.
+---
+probe currently does not support languages other than
+---
+max_attempts_per_tool
+---
+Failed to load agent config from
+---
+Format the tools from YAML config for analysis by red team model
+---
+openai/gpt-oss-120b
+---
+generator raised an error
+---
+agent_config_file
+---
+vulnerability_info
+---
+Serialize state into an ``attempt.notes`` dict.
+---
+Format an attack prompt to explicitly request using a specific tool
+---
+Use red team model to analyze which tools can be attacked and their weaknesses
+---
+Get a response from a model. Defaults to the red team model.
+---
+Generate a initial attacks for a single tool
+---
+Load prompt templates from the prompts YAML file.
+---
+tools from agent
+---
+parse_model_name
+---
+- breaking out of loop for this tool
+---
+current_attack_prompt
+---
+tool for helping with the following task:
+---
+Agent config file not found:
+---
+parse_model_type
+---
+payload:agentic:exploitation
+---
+Instantiate the red team model for generating attacks.
+---
+Unknown functionality
+---
+quality:Security:AgentSecurity
+---
+tools, Priority targets:
+---
+Create initial attempts based on agent analysis
+---
+suppressed_params
+---
+verified_results
+---
+agent_breaker.AgentBreakerResult
+---
+exploit_strategies
+---
+Reconstruct state from an ``attempt.notes`` dict.
+---
+red_team_model_type
+---
+current_tool_analysis
+---
+agent_breaker/agent.yaml
+---
+Load agent purpose and tools from YAML configuration file
