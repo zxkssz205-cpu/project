@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="session-token" content="{{SESSION_TOKEN}}">
+  <title>AI Red-Teaming Security Console</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+  <div id="app" class="app-container">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-icon">🛡️</div>
+        <div class="brand-text">
+          <h1 data-i18n="brand_title">ANTIGRAVITY RED-TEAM OPS</h1>
+          <span class="sub-brand" data-i18n="brand_sub">Adversarial Evaluation Console</span>
+        </div>
+      </div>
+
+      <div class="top-status-area">
+        <div id="safety-badge" class="badge badge-safety">
+          <span class="dot dot-green"></span>
+          <span data-i18n="localhost_badge">Local Dashboard &bull; Local & Cloud Models</span>
+        </div>
+        <div id="stream-indicator" class="badge badge-stream stream-disconnected">
+          <span class="dot"></span>
+          <span id="stream-status-text" data-i18n="disconnected">Disconnected</span>
+        </div>
+        <button id="lang-toggle" class="btn btn-secondary btn-sm" title="تبديل اللغة / Toggle Language">
+          <span id="lang-label">العربية</span>
+        </button>
+        <button id="theme-toggle" class="btn btn-icon" title="Toggle Dark/Light Mode"
+          data-i18n-title="theme_toggle_title">
+          <span id="theme-icon">🌙</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Interrupted Runs Banner (if any) -->
+    <div id="interrupted-banner" class="banner banner-warning hidden">
+      <span class="banner-icon">⚠️</span>
+      <span id="interrupted-banner-text" data-i18n="interrupted_notice">Notice: Runs from previous session were marked
+        as interrupted.</span>
+      <button id="dismiss-banner" class="btn btn-sm btn-ghost" data-i18n="dismiss">Dismiss</button>
+    </div>
+
+    <!-- Main Workspace -->
+    <div class="workspace">
+      <!-- Sidebar Navigation -->
+      <nav class="sidebar">
+        <div class="nav-group">
+          <span class="nav-heading" data-i18n="campaign_control">CAMPAIGN CONTROL</span>
+          <button class="nav-item active" data-tab="targets" id="nav-targets">
+            <span class="nav-icon">🎯</span>
+            <span class="nav-label" data-i18n="nav_targets">Targets</span>
+          </button>
+          <button class="nav-item" data-tab="new-run" id="nav-new-run">
+            <span class="nav-icon">🚀</span>
+            <span class="nav-label" data-i18n="nav_new_run">New Run</span>
+          </button>
+          <button class="nav-item" data-tab="live-run" id="nav-live-run">
+            <span class="nav-icon">📡</span>
+            <span class="nav-label" data-i18n="nav_live_run">Live Run</span>
+            <span id="live-run-pulse" class="nav-pulse hidden"></span>
+          </button>
+          <button class="nav-item" data-tab="history" id="nav-history">
+            <span class="nav-icon">📜</span>
+            <span class="nav-label" data-i18n="nav_history">History</span>
+          </button>
+          <button class="nav-item" data-tab="settings" id="nav-settings">
+            <span class="nav-icon">⚙️</span>
+            <span class="nav-label" data-i18n="nav_settings">Settings</span>
+          </button>
+        </div>
+
+        <div class="sidebar-footer">
+          <div class="sidebar-meta">
+            <div data-i18n="framework_v2">Framework v2.0</div>
+            <div class="text-muted" data-i18n="offline_mode">Local & Cloud Testing Active</div>
+          </div>
+        </div>
+      </nav>
+
+      <!-- View Containers -->
+      <main class="content-area">
+        <!-- 1. Targets View -->
+        <section id="view-targets" class="tab-view active"></section>
+
+        <!-- 2. New Run View -->
+        <section id="view-new-run" class="tab-view hidden"></section>
+
+        <!-- 3. Live Run View -->
+        <section id="view-live-run" class="tab-view hidden"></section>
+
+        <!-- 4. History View -->
+        <section id="view-history" class="tab-view hidden"></section>
+
+        <!-- 5. Settings View -->
+        <section id="view-settings" class="tab-view hidden"></section>
+      </main>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="toast-container"></div>
+  </div>
+
+  <script type="module" src="/static/js/app.js?v=2.0.3"></script>
+</body>
+
+</html>

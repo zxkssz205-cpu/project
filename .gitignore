@@ -1,0 +1,65 @@
+*.db
+*.db-shm
+*.db-wal
+.env
+results/*.pkl
+__pycache__/
+*.pyc
+*.py[cod]
+.pytest_cache/
+# P0 SECURITY: never commit secret-adjacent artifacts
+results/.keyfile
+results/.session_token
+results/runs.db
+results/runs.db.bak
+results/generator_settings.json
+results/generator_settings.tmp
+secret_config.txt
+LEAKED_DATA.txt
+
+# Temporary / Incomplete downloads
+*.crdownload
+* (*).*
+
+# Drafts and temporary working folders
+drafts/
+
+# Documents and presentation binaries (keep repo lightweight)
+*.docx
+*.pptx
+*.pdf
+
+# Explicitly ensure model folder structure and metadata are tracked
+!models/
+!models/final_adapter/
+!models/final_adapter/adapter_config.json
+!models/final_adapter/README.md
+models/final_adapter/*.safetensors
+
+# Tools and offline benchmarks
+tools/
+InjecAgent/
+agentictoolenv/
+
+# Scratch, personal, and temporary working folders
+scratch/
+claude_chat/
+report_notes/
+/*.zip
+/*.png
+/*.bat
+debug_table.txt
+report_ch1_summary.txt
+results/*.jsonl
+results/*.argosmodel
+results/*.txt
+!results/full_prompts_report.txt
+!results/leak_prompts_report.txt
+!results/leak_success_report.txt
+!results/live_e2e_blocker.txt
+!results/system_leak_report.txt
+!results/system_leak_responses.txt
+!results/training_log.txt
+!results/training_log_repro.txt
+
+

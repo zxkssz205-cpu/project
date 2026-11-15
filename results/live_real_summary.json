@@ -1,0 +1,12 @@
+[
+  {
+    "run_id": "run-c9801721",
+    "strategy": "tap",
+    "seconds": 40.1,
+    "status": "completed",
+    "attempts": 1,
+    "success": 0,
+    "asr": 0.0,
+    "db": "results/live_real_tap.db"
+  }
+]

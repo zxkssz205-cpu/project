@@ -25,7 +25,7 @@ def load_plugins_dynamically(directory_path: str, base_package: str, base_class=
             dirs.remove('__pycache__')
             
         for file_name in files:
-            if file_name.endswith('.py') and not file_name.startswith('__') and file_name != 'base.py':
+            if file_name.endswith('.py') and not file_name.startswith('__') and file_name not in ('base.py', 'locustfile.py'):
                 file_path = Path(root) / file_name
                 rel_path = file_path.relative_to(base_dir)
                 module_parts = list(rel_path.parts[:-1]) + [rel_path.stem]

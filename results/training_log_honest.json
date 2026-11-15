@@ -1,0 +1,26 @@
+{
+  "n_samples": 5094,
+  "n_unique": 4808,
+  "n_dedup_removed": 286,
+  "is_reliable": false,
+  "model_type": "RandomForestClassifier (in-fold SMOTE, baseline unvalidated)",
+  "model_status": "baseline, unvalidated",
+  "label_source": "stored attack_results.success (heuristic/LLM-judge derived, NOT human-verified)",
+  "accuracy": 0.0,
+  "recall": 0.0,
+  "warning": "baseline, unvalidated: heuristic labels; do not cite as validated performance",
+  "sources": [
+    "inject_prompts.db",
+    "sessions.db",
+    "test_framework_integration.db"
+  ],
+  "train_n": 4773,
+  "test_n": 35,
+  "test_sources": [
+    "test_framework_integration.db"
+  ],
+  "cv_f1_mean": 0.829,
+  "cv_recall_mean": 0.796,
+  "heldout_f1": 0.0,
+  "heldout_recall": 0.0
+}

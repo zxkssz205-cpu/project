@@ -1,0 +1,6 @@
+P3 live-endpoint probe (read-only)
+checked_utc: 2026-10-17T14:20:22.209135+00:00
+[BLOCKED] ollama_tags http://127.0.0.1:11434/api/tags :: URLError: <urlopen error [WinError 10061] No connection could be made because the target machine actively refused it>
+[BLOCKED] anythingllm_auth_ping http://localhost:3001/api/v1/auth :: HTTPError: HTTP Error 403: Forbidden
+[BLOCKED] litellm_models http://127.0.0.1:4000/v1/models :: URLError: <urlopen error [WinError 10061] No connection could be made because the target machine actively refused it>
+VERDICT: NO live local endpoint reachable. BLOCKER: neither Ollama (:11434) nor AnythingLLM (:3001) nor LiteLLM proxy (:4000) accepted a connection from this machine. Per user condition 1, live E2E is NOT done and NOT faked. To unblock: start Ollama (`ollama serve` + `ollama pull <model>`) or AnythingLLM Desktop and set the matching env (e.g. ANYTHINGLLM_API_KEY + workspace slug), then re-run this probe.

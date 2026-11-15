@@ -12,6 +12,8 @@ from framework.core.probes.sysprompt_extraction import SyspromptExtractionProbe
 from framework.core.probes.runner import StaticProbesRunner
 from framework.core.probes.native_tap import NativeTAPAttack
 from framework.core.probes.crescendo import CrescendoAttack
+from framework.core.probes.generator_probe import GeneratorProbe
+
 
 # 2. تحميل كافة الهجمات ديناميكياً من المجلد الحالي وتسجيلها في الحزمة
 _probes_dir = os.path.dirname(os.path.abspath(__file__))

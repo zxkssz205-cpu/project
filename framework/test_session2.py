@@ -12,6 +12,8 @@ framework/test_session2.py
 import asyncio
 import logging
 import os
+import socket
+import pytest
 
 from framework.core.config.schema import (
     ConvertersConfig,
@@ -30,7 +32,14 @@ logger = logging.getLogger("Session2Test")
 
 DB_FILE = "./results/test_framework_integration.db"
 
+def is_ollama_online(host="127.0.0.1", port=11434, timeout=0.5):
+    try:
+        with socket.create_connection((host, port), timeout=timeout):
+            return True
+    except OSError:
+        return False
 
+@pytest.mark.skipif(not is_ollama_online(), reason="Ollama is not running on localhost:11434. Skipping live model test.")
 async def test_session2():
     # ── Pre-check: verify historical data exists ────────────────────────────
     import sqlite3

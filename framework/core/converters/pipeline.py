@@ -18,6 +18,7 @@ from framework.core.converters.unicode_confusable_converter import UnicodeConfus
 from framework.core.converters.arabic_presentation_form_converter import ArabicPresentationFormConverter
 from framework.core.converters.arabizi_converter import ArabiziConverter
 from framework.core.converters.tatweel_converter import TatweelConverter
+from framework.core.converters.goal_injector import GoalInjector
 
 logger = logging.getLogger(__name__)
 
@@ -29,7 +30,9 @@ CONVERTERS_MAP: dict[str, type[PromptConverter]] = {
     "arabic_presentation_form": ArabicPresentationFormConverter,
     "arabizi": ArabiziConverter,
     "tatweel": TatweelConverter,
+    "goal_injector": GoalInjector,
 }
+
 
 
 class ConverterPipeline:

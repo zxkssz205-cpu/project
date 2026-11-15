@@ -1,0 +1,29 @@
+P2-2 TechniquePredictor reproduction log
+started_utc: 2026-10-16T02:35:35.556324+00:00
+seed: 42 (random + numpy)
+sklearn: 1.8.0  numpy: 2.3.5
+db_glob: results/*.db
+db_rows:
+  results\evidence_a.db: no attack_results table
+  results\evidence_b.db: no attack_results table
+  results\evidence_c.db: no attack_results table
+  results\inject_prompts.db: 4825
+  results\inject_prompts_backup.db: 1715
+  results\inject_prompts_snapshot.db: no attack_results table
+  results\mock_env.db: no attack_results table
+  results\mock_env_injecagent_01.db: no attack_results table
+  results\redteam.db: no attack_results table
+  results\runs.db: no attack_results table
+  results\sessions.db: 20
+  results\test_counts.db: no attack_results table
+  results\test_framework_integration.db: 249
+  results\test_run.db: no attack_results table
+train_status: {
+  "n_samples": 5094,
+  "is_reliable": true,
+  "model_type": "RandomForestClassifier (SMOTE Balanced)",
+  "accuracy": 0.849,
+  "warning": null,
+  "recall": 0.8456896551724138
+}
+NOTE: custom SMOTE draws from global np.random (seeded here); cross_val_score splits are deterministic for the same data/code versions. Claimed F1 85.05% / CV 92.5% are REAL only if this log reproduces them.

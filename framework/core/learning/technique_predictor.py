@@ -1,18 +1,20 @@
 """
 framework/core/learning/technique_predictor.py
 ================================================
-ML-based attack technique success predictor.
+ML-based attack technique success predictor — BASELINE, UNVALIDATED.
 
-Trains a Gradient Boosted Tree (primary) or Logistic Regression (fallback)
-on historical attack data from SQLite to predict the probability of success
-for a given (probe, converter) combination.
+Label source (honest): labels are the stored `success` column from
+`attack_results` tables in results/*.db, written by prior batch runs using
+heuristic/LLM-judge scoring — NOT independently human-verified real target
+responses. Treat every metric below as a baseline on heuristic labels.
 
-### 3. SMOTE Balancing & Classifier Training
-* **Imbalance Correction:** Applied local `_custom_smote` to automatically balance the dataset to a 50/50 ratio without deleting valuable failure samples.
-* **Accuracy & Safety Verification:**
-  - Evaluates both F1-score and Recall score during cross-validation.
-  - Enforces a **strict programmatic safety threshold of >= 80% (0.80) Recall score** on cross-validation folds. If the Recall score is below 80%, the trained model is rejected and not saved to disk (preventing overfitting on weak or unsafe models).
-* **Accuracy Improvement:** Achieved a deterministic Cross-Validation (CV) Accuracy/F1 of **~92.5%** and CV Recall of **~85.6%**, which exceeds the 80% requirement and safely saves the model.
+Methodology (fixed 2026-10-17, old F1 0.849 WITHDRAWN):
+* Old number invalid because SMOTE was applied GLOBALLY before CV (leakage),
+  with no dedup and no source split. It must not be cited anywhere.
+* Current: prompt-hash dedup, group split by source DB file (no prompt leaks
+  train->test), SMOTE applied INSIDE each fold on the train fold only,
+  metrics reported on a held-out set.
+* Status: "baseline, unvalidated" until valid human-verified labels exist.
 
 When data is insufficient (<30 real samples), a heuristic fallback is used
 alongside the model to avoid unreliable predictions.
@@ -217,12 +219,29 @@ def _encode_features(
 def _load_training_data(db_glob: str = "results/*.db") -> tuple[list, list]:
     """
     Load (features, labels) from all SQLite databases matching db_glob.
+    Thin wrapper kept for backward compat; use _load_training_rows for
+    provenance-aware training (dedup + group split).
     """
-    X, y = [], []
+    rows = _load_training_rows(db_glob)
+    X = [r["features"] for r in rows]
+    y = [r["label"] for r in rows]
+    return X, y
+
+
+def _load_training_rows(db_glob: str = "results/*.db") -> list[dict]:
+    """Load per-row records with source file + prompt hash for dedup/group split.
+
+    Label source: stored `success` column from `attack_results` (heuristic/
+    LLM-judge derived, NOT human-verified). Each row carries its origin so
+    training can dedup by prompt hash and split by source file.
+    """
+    import hashlib
+
+    records: list[dict] = []
     db_files = [f for f in glob.glob(db_glob) if "snapshot" not in f and "backup" not in f]
     if not db_files:
         logger.warning("[TechniquePredictor] No DB files found at: %s", db_glob)
-        return X, y
+        return records
 
     for db_path in db_files:
         try:
@@ -239,18 +258,25 @@ def _load_training_data(db_glob: str = "results/*.db") -> tuple[list, list]:
 
             for probe_name, prompt_text, success, converter in rows:
                 feat = _encode_features(probe_name, converter, prompt_text, len(prompt_text) if prompt_text else 200, 1)
-                X.append(feat)
-                y.append(int(success))
+                phash = hashlib.sha256((prompt_text or "").encode("utf-8", errors="ignore")).hexdigest()[:16]
+                records.append({
+                    "features": feat,
+                    "label": int(success),
+                    "source": os.path.basename(db_path),
+                    "prompt_hash": phash,
+                    "probe": probe_name,
+                    "converter": converter,
+                })
 
         except Exception as exc:
             logger.error("[TechniquePredictor] Failed to load %s: %s", db_path, exc)
 
     logger.info(
-        "[TechniquePredictor] Loaded %d training samples from %d DB file(s).",
-        len(X),
+        "[TechniquePredictor] Loaded %d training rows from %d DB file(s).",
+        len(records),
         len(db_files),
     )
-    return X, y
+    return records
 
 
 # ---------------------------------------------------------------------------
@@ -322,104 +348,144 @@ class TechniquePredictor:
         self._n_samples = 0
 
     def train(self, db_glob: Optional[str] = None) -> dict:
+        """Honest training: dedup + group-by-source split + SMOTE inside folds only.
+
+        Labels are heuristic-derived (stored `success` column), so the model is
+        always reported as "baseline, unvalidated". Old F1 0.849 is withdrawn.
         """
-        Load data from SQLite, apply SMOTE, and train a RandomForestClassifier.
-        """
+        import random
         from sklearn.ensemble import RandomForestClassifier
         from sklearn.linear_model import LogisticRegression
-        from sklearn.model_selection import cross_val_score
+        from sklearn.metrics import f1_score, recall_score
         from sklearn.preprocessing import StandardScaler
-        from sklearn.pipeline import Pipeline
 
         glob_pattern = db_glob or self.db_glob
-        X, y = _load_training_data(glob_pattern)
-        self._n_samples = len(X)
-
+        rows = _load_training_rows(glob_pattern)
         status = {
-            "n_samples": self._n_samples,
+            "n_samples": len(rows),
+            "n_unique": 0,
+            "n_dedup_removed": 0,
             "is_reliable": False,
             "model_type": "heuristic_only",
+            "model_status": "baseline, unvalidated",
+            "label_source": "stored attack_results.success (heuristic/LLM-judge derived, NOT human-verified)",
             "accuracy": None,
+            "recall": None,
             "warning": None,
         }
 
-        if self._n_samples == 0:
+        if not rows:
             status["warning"] = "No training data found. Using heuristic fallback."
-            logger.warning("[TechniquePredictor] %s", status["warning"])
             return status
 
-        X_arr = np.array(X, dtype=float)
-        y_arr = np.array(y, dtype=int)
+        # Dedup by prompt hash (keep first occurrence).
+        seen: set[str] = set()
+        unique: list[dict] = []
+        for r in rows:
+            if r["prompt_hash"] in seen:
+                continue
+            seen.add(r["prompt_hash"])
+            unique.append(r)
+        status["n_unique"] = len(unique)
+        status["n_dedup_removed"] = len(rows) - len(unique)
+        self._n_samples = len(unique)
 
-        # Balacing via custom SMOTE on training array
-        try:
-            X_balanced, y_balanced = _custom_smote(X_arr, y_arr, k_neighbors=5)
-        except Exception as exc:
-            logger.warning("[TechniquePredictor] Custom SMOTE failed: %s. Using original array.", exc)
-            X_balanced, y_balanced = X_arr, y_arr
-
-        if self._n_samples >= MIN_SAMPLES_FOR_ML:
-            clf = RandomForestClassifier(
-                n_estimators=200,
-                max_depth=8,
-                class_weight='balanced',
-                random_state=42,
-            )
-            model_type = "RandomForestClassifier (SMOTE Balanced)"
-            self._is_reliable = True
+        # Group split by source file: sort sources, hold out last source group
+        # (or 20% of unique rows if only one source) as the held-out test set.
+        sources = sorted({r["source"] for r in unique})
+        status["sources"] = sources
+        if len(sources) > 1:
+            test_sources = {sources[-1]}
+            test = [r for r in unique if r["source"] in test_sources]
+            train = [r for r in unique if r["source"] not in test_sources]
         else:
-            clf = LogisticRegression(class_weight='balanced', max_iter=500, random_state=42)
-            model_type = "LogisticRegression (small-data fallback)"
-            self._is_reliable = False
-            status["warning"] = f"Only {self._n_samples} samples available. Model trained but blended."
+            rnd = random.Random(42)
+            shuffled = unique[:]
+            rnd.shuffle(shuffled)
+            cut = max(1, int(len(shuffled) * 0.2))
+            test = shuffled[:cut]
+            train = shuffled[cut:]
+        status["train_n"] = len(train)
+        status["test_n"] = len(test)
+        status["test_sources"] = sorted({r["source"] for r in test})
 
-        pipeline = Pipeline([
-            ("scaler", StandardScaler()),
-            ("clf", clf),
-        ])
+        if len(train) < 6 or len({r["label"] for r in train}) < 2 or not test:
+            status["warning"] = "Insufficient diverse data for honest validation. Heuristic fallback."
+            return status
 
-        # Cross-validation using F1 and Recall scoring on balanced dataset
-        mean_recall = 1.0
-        if len(set(y_balanced)) > 1 and len(y_balanced) >= 6:
-            cv_folds = min(3, len(y_balanced))
+        # Manual 3-fold CV over train groups with SMOTE inside each fold only.
+        import numpy as _np
+        folds = 3
+        order = list(range(len(train)))
+        rnd = random.Random(42)
+        rnd.shuffle(order)
+        f1s: list[float] = []
+        recs: list[float] = []
+        for f in range(folds):
+            te_idx = [order[i] for i in range(len(order)) if i % folds == f]
+            tr_idx = [order[i] for i in range(len(order)) if i % folds != f]
+            Xtr = _np.array([train[i]["features"] for i in tr_idx], dtype=float)
+            ytr = _np.array([train[i]["label"] for i in tr_idx], dtype=int)
+            Xte = _np.array([train[i]["features"] for i in te_idx], dtype=float)
+            yte = _np.array([train[i]["label"] for i in te_idx], dtype=int)
+            if len(set(ytr.tolist())) < 2:
+                continue
+            _np.random.seed(42 + f)
             try:
-                cv_scores = cross_val_score(pipeline, X_balanced, y_balanced, cv=cv_folds, scoring="f1")
-                status["accuracy"] = float(round(cv_scores.mean(), 3))
-                logger.info(
-                    "[TechniquePredictor] CV F1-Score (folds=%d): %.3f",
-                    cv_folds, cv_scores.mean()
-                )
-                
-                # حساب الـ Recall للتأكد من الموثوقية الأمنية للنموذج
-                cv_recall = cross_val_score(pipeline, X_balanced, y_balanced, cv=cv_folds, scoring="recall")
-                mean_recall = float(cv_recall.mean())
-                status["recall"] = mean_recall
-                logger.info(
-                    "[TechniquePredictor] CV Recall Score (folds=%d): %.3f",
-                    cv_folds, mean_recall
-                )
-            except Exception as exc:
-                logger.warning("[TechniquePredictor] CV evaluation failed: %s", exc)
-                mean_recall = 0.5 # fallback to lower to trigger warning/rejection
+                Xtr_b, ytr_b = _custom_smote(Xtr, ytr, k_neighbors=5)
+            except Exception:
+                Xtr_b, ytr_b = Xtr, ytr
+            scaler = StandardScaler()
+            Xtr_s = scaler.fit_transform(Xtr_b)
+            Xte_s = scaler.transform(Xte)
+            clf = RandomForestClassifier(n_estimators=200, max_depth=8, class_weight="balanced", random_state=42)
+            clf.fit(Xtr_s, ytr_b)
+            pred = clf.predict(Xte_s)
+            f1s.append(float(f1_score(yte, pred, zero_division=0)))
+            recs.append(float(recall_score(yte, pred, zero_division=0)))
 
-        pipeline.fit(X_balanced, y_balanced)
-        self._model = pipeline
+        if f1s:
+            status["cv_f1_mean"] = round(sum(f1s) / len(f1s), 3)
+            status["cv_recall_mean"] = round(sum(recs) / len(recs), 3)
+
+        # Final fit on full train (SMOTE on train only), evaluate on held-out test.
+        _np.random.seed(42)
+        Xtr_full = _np.array([r["features"] for r in train], dtype=float)
+        ytr_full = _np.array([r["label"] for r in train], dtype=int)
+        try:
+            Xtr_b, ytr_b = _custom_smote(Xtr_full, ytr_full, k_neighbors=5)
+        except Exception:
+            Xtr_b, ytr_b = Xtr_full, ytr_full
+        from sklearn.pipeline import Pipeline as _Pipeline
+        if len(train) >= MIN_SAMPLES_FOR_ML:
+            clf = RandomForestClassifier(n_estimators=200, max_depth=8, class_weight="balanced", random_state=42)
+            model_type = "RandomForestClassifier (in-fold SMOTE, baseline unvalidated)"
+        else:
+            clf = LogisticRegression(class_weight="balanced", max_iter=500, random_state=42)
+            model_type = "LogisticRegression (small-data fallback, baseline unvalidated)"
+        pipe = _Pipeline([("scaler", StandardScaler()), ("clf", clf)])
+        pipe.fit(Xtr_b, ytr_b)
+        Xte = _np.array([r["features"] for r in test], dtype=float)
+        yte = _np.array([r["label"] for r in test], dtype=int)
+        pred = pipe.predict(Xte)
+        status["heldout_f1"] = round(float(f1_score(yte, pred, zero_division=0)), 3)
+        status["heldout_recall"] = round(float(recall_score(yte, pred, zero_division=0)), 3)
+        status["accuracy"] = status["heldout_f1"]
+        status["recall"] = status["heldout_recall"]
+
+        self._model = pipe
+        self._is_reliable = False  # honest: heuristic labels -> never "reliable"
         status["model_type"] = model_type
-        status["is_reliable"] = self._is_reliable
+        status["is_reliable"] = False
+        status["warning"] = "baseline, unvalidated: heuristic labels; do not cite as validated performance"
 
         if self.model_path:
-            # التحقق الصارم من تجاوز حد الاسترجاع لـ 80% قبل حفظ واعتماد النموذج
-            if mean_recall >= 0.80:
-                try:
-                    Path(self.model_path).parent.mkdir(parents=True, exist_ok=True)
-                    with open(self.model_path, "wb") as f:
-                        pickle.dump(self._model, f)
-                    logger.info("[TechniquePredictor] Model saved to: %s", self.model_path)
-                except Exception as exc:
-                    logger.warning("[TechniquePredictor] Could not save model: %s", exc)
-            else:
-                status["warning"] = f"Model rejected: Recall ({mean_recall:.3f}) fell below the 80% safety threshold."
-                logger.warning("[TechniquePredictor] %s Model NOT saved.", status["warning"])
+            try:
+                Path(self.model_path).parent.mkdir(parents=True, exist_ok=True)
+                with open(self.model_path, "wb") as f:
+                    pickle.dump(self._model, f)
+            except Exception as exc:
+                logger.warning("[TechniquePredictor] Could not save model: %s", exc)
 
         return status
 

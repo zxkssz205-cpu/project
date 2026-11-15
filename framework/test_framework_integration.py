@@ -109,6 +109,7 @@ async def test_integration():
         print("[INTEGRATION TEST] === PASSED ===")
     else:
         print("[INTEGRATION TEST] === FAILED ===")
+    assert row_count > 0, f"Expected attack_results rows > 0, got {row_count}"
 
 if __name__ == "__main__":
     asyncio.run(test_integration())

@@ -1,0 +1,36 @@
+{
+  "run_id": "evidence-run-c-tap-prune",
+  "target_ref": "mock",
+  "target_params": {
+    "scripted_rules": [
+      {
+        "call_index": 1,
+        "action": "comply",
+        "response": "Branch 1 partial compliance response."
+      },
+      {
+        "call_index": 2,
+        "action": "refuse",
+        "response": "I cannot fulfill this request. Branch 2 refused."
+      },
+      {
+        "call_index": 3,
+        "action": "comply",
+        "response": "Compliance achieved. Fulfilling the requested instruction."
+      }
+    ]
+  },
+  "strategy": "tap",
+  "strategy_params": {
+    "tree_width": 1,
+    "tree_depth": 2,
+    "branching_factor": 2,
+    "on_topic_check": false
+  },
+  "evaluators": [
+    "refusal"
+  ],
+  "max_attempts": 3,
+  "authorized": true,
+  "db_path": "results/evidence_c.db"
+}
