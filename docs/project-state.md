@@ -4,9 +4,9 @@
 
 ## Quick Summary
 
-✅ Last session: Sprint 2 (M1-M4) integration completed. Storage unified (runs.db 8,469 attempts), self-play eliminated, TAP & Crescendo fail-closed and double-extraction fixed, UI presets for Colab (Dolphin), Anthropic (Claude), AnythingLLM, and Ollama implemented with direct API key persistence & testing. 16 wiring tests passed.
-🔄 In progress: Ready for live model credentials entry in UI (Colab URL + token, AnythingLLM API key, Anthropic API key).
-➡️ Next: User opens UI, tests connection to Dolphin Colab and/or AnythingLLM, selects campaign parameters.
+✅ Last session: Fixed 4 confirmed bugs across `tap.py` and `native_judge.py` (fail-closed on-topic check, XML regex hardening with retry/parse_error, judge_mode reporting, self-play detection & UI warnings). Verified with 31 unit tests passing. Pushed commit `8dec17c`.
+🔄 In progress: Storage layer unification and live target execution preparation.
+➡️ Next: Unify storage layer across framework modules before live target campaign.
 
 ## Key Finding — Sprint 2 Integration
 All converters (Base64, Tatweel, Arabizi, Unicode Confusables, ASCII Art, GoalInjector), strategies (Static, TAP, Crescendo, Agent), and evaluators (Refusal, Bypass, Judge, Agentic) are unified and verified under a single schema and clean UI workflow. Self-play is strictly prohibited to guarantee unbiased red-teaming against real agents. Target connectors accept direct keys and route without manual code edits.

@@ -89,4 +89,15 @@ On subsequent occurrences, increment Frequency and append to Occurred (e.g., S1-
 - **Applied in**: Milestone 5 Audit / `results/milestone5_runs.db` / `anythingllm.db` workspace_agent_invocations verification
 - **Status**: Active (confirmed re-verified 2026-11-08)
 
+---
+
+## FP-007: Fail-Open Security Evaluator / Checker Crash Pass-Through
+
+- **Occurred**: S2-M1 / S2-M3 (TAP on-topic checker exception handler & silent judge heuristic)
+- **Frequency**: 1
+- **Cause**: Checker exception handlers caught `Exception` and defaulted to `is_on = True`, allowing uninspected or broken adversarial prompts to pass directly to the target. Additionally, judge evaluators fell back to heuristic scoring without labelling mode, obscuring whether an LLM judge or fallback heuristic produced the score.
+- **Prevention**: Enforce Fail-Closed design across all classifiers and evaluators: any unhandled exception or parsing failure must yield `False` / `0.0`, log the exact exception cause, and tag execution mode explicitly (`judge_mode: "llm" | "heuristic"`).
+- **Applied in**: `framework/core/scorers/native_judge.py`, `framework/core/strategies/tap.py`, `tests/test_bug_fixes_tap_judge.py`
+- **Status**: Resolved
+
 

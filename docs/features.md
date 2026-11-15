@@ -7,6 +7,7 @@ This is LLM's map to understand "what exists" — without this, features get for
 
 | Feature | Status | Key Files | Test Files | Owner |
 |---------|--------|-----------|------------|-------|
+| TAP & Judge Hardening | ✅ done | framework/core/strategies/tap.py, framework/core/scorers/native_judge.py | tests/test_bug_fixes_tap_judge.py | Mohammed |
 <!-- Example:
 | User Auth       | ✅ done   | src/auth/login.ts, src/auth/jwt.ts     | tests/auth/login.test.ts      | - |
 | MCP Routing     | 🔧 active | src/router/index.ts, src/router/mcp.ts | tests/router/mcp.test.ts      | - |
