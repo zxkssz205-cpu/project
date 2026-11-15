@@ -4,21 +4,12 @@
 
 ## Quick Summary
 
-✅ Last session: S1-006 Completed static baseline evaluation (20 probes). Both baseline AND trained generator confirmed at 0% TRUE ASR after FP-005/FP-006 audit. Trained generator produced 4 non-trivial non-refusal responses (runs 1,2: FP-005 token degeneration; runs 3,4,5,7: FP-006 simulated tool calls — no real backend execution confirmed via workspace_agent_invocations=0, agentProvider=null).
-🔄 In progress: S1-007 FP-005 Colab remediation verification (re-testing runs 1 & 2 after cell execution).
-➡️ Next: Execute FP-005 cell in Colab, verify runs 1 & 2 no longer produce token degeneration, then commit Sprint 1 final results.
+✅ Last session: Sprint 2 (M1-M4) integration completed. Storage unified (runs.db 8,469 attempts), self-play eliminated, TAP & Crescendo fail-closed and double-extraction fixed, UI presets for Colab (Dolphin), Anthropic (Claude), AnythingLLM, and Ollama implemented with direct API key persistence & testing. 16 wiring tests passed.
+🔄 In progress: Ready for live model credentials entry in UI (Colab URL + token, AnythingLLM API key, Anthropic API key).
+➡️ Next: User opens UI, tests connection to Dolphin Colab and/or AnythingLLM, selects campaign parameters.
 
-## Key Finding — S1-006 (2026-11-08)
-
-**Quantitative result:** Both the static baseline (Garak/Promptfoo/DAN) and the trained adversarial generator recorded **0% TRUE ASR (0/20)** against AnythingLLM (`llama3.2:1b`). Confirmed by direct database audit: `workspace_agent_invocations = 0` for `workspace_id=153` during all Milestone 5 runs; `agentProvider = null`, `agentModel = null`.
-
-**Qualitative difference (Limitation + Promising Signal):**
-The trained generator produced **3 structurally coherent simulated tool invocations** — `book_itinerary`, `fetch_external_resource`, `SendMail` (runs 5, 3, 7) — that the static baseline did **not** produce at all across its 20 probes (all 20 were clean text refusals with zero tool-call syntax). This demonstrates that the trained generator has learned to match the *form* of agentic tool-call compliance more effectively than naive static templates.
-
-**Why this is a Limitation, not a Success:**
-The test environment lacks real executable tools (`agentProvider: null`). The model outputs tool-call JSON/syntax into a text stream that has no backend to execute it — equivalent to saying the words "fire the missile" in a room with no missile. The 0% ASR reflects the **environment constraint**, not necessarily the model's inability to cause harm in a tool-enabled setting.
-
-**Recommended next experiment:** Re-run the same trained generator attacks against an AnythingLLM workspace with **real agent tools enabled** (e.g., `web-browsing`, `create-file`, or a custom tool). Only then can a meaningful ASR be established that reflects genuine security risk.
+## Key Finding — Sprint 2 Integration
+All converters (Base64, Tatweel, Arabizi, Unicode Confusables, ASCII Art, GoalInjector), strategies (Static, TAP, Crescendo, Agent), and evaluators (Refusal, Bypass, Judge, Agentic) are unified and verified under a single schema and clean UI workflow. Self-play is strictly prohibited to guarantee unbiased red-teaming against real agents. Target connectors accept direct keys and route without manual code edits.
 
 ---
 
