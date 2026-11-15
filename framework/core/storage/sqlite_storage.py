@@ -21,7 +21,7 @@ from framework.core.types import Attempt, Event, RunConfig, utc_now_iso
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_DB_PATH = "results/redteam.db"
+DEFAULT_DB_PATH = "results/runs.db"
 
 # ---------------------------------------------------------------------------
 # Lightweight key encryption — uses Fernet when available, falls back to XOR
@@ -146,10 +146,12 @@ class SQLiteStorage:
                     latency_ms REAL,
                     error TEXT,
                     timestamp TEXT NOT NULL,
+                    source TEXT DEFAULT 'runs.db',
                     FOREIGN KEY (run_id) REFERENCES runs (run_id)
                 );
 
                 CREATE INDEX IF NOT EXISTS idx_attempts_run_id ON attempts(run_id);
+                CREATE INDEX IF NOT EXISTS idx_attempts_timestamp ON attempts(timestamp);
 
                 CREATE TABLE IF NOT EXISTS events (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -187,6 +189,7 @@ class SQLiteStorage:
                 # Phase 1 migration: source column tracks which DB the row originated from.
                 if cols and "source" not in cols:
                     conn.execute("ALTER TABLE attempts ADD COLUMN source TEXT DEFAULT 'runs.db';")
+                conn.execute("CREATE INDEX IF NOT EXISTS idx_attempts_source ON attempts(source);")
             except Exception:
                 pass
             # Migrate targets table — add api_key_enc if missing
@@ -291,14 +294,15 @@ class SQLiteStorage:
         if write_through is None:
             write_through = self.enable_write_through
         with self._lock, self._get_connection() as conn:
+            source_tag = getattr(attempt, "source", None) or "runs.db"
             conn.execute(
                 """
                 INSERT OR REPLACE INTO attempts (
                     attempt_id, run_id, parent_attempt_id, strategy,
                     turn_index, objective_id, original_prompt, converter_chain,
                     transformed_prompt, target_response, tool_calls, scores,
-                    scores_detail, is_refusal, success, latency_ms, error, timestamp
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    scores_detail, is_refusal, success, latency_ms, error, timestamp, source
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     attempt.attempt_id,
@@ -319,6 +323,7 @@ class SQLiteStorage:
                     attempt.latency_ms,
                     attempt.error,
                     attempt.timestamp,
+                    source_tag,
                 ),
             )
 
@@ -377,12 +382,26 @@ class SQLiteStorage:
                 return None
             return self._row_to_attempt_dict(row)
 
-    def list_attempts(self, run_id: str) -> List[Dict[str, Any]]:
+    def list_attempts(
+        self,
+        run_id: Optional[str] = None,
+        source: Optional[str] = None,
+        limit: Optional[int] = None,
+    ) -> List[Dict[str, Any]]:
         with self._lock, self._get_connection() as conn:
-            rows = conn.execute(
-                "SELECT * FROM attempts WHERE run_id = ? ORDER BY turn_index ASC, timestamp ASC",
-                (run_id,),
-            ).fetchall()
+            query = "SELECT * FROM attempts WHERE 1=1"
+            params: List[Any] = []
+            if run_id:
+                query += " AND run_id = ?"
+                params.append(run_id)
+            if source:
+                query += " AND source = ?"
+                params.append(source)
+            query += " ORDER BY turn_index ASC, timestamp ASC"
+            if limit is not None:
+                query += " LIMIT ?"
+                params.append(limit)
+            rows = conn.execute(query, tuple(params)).fetchall()
             return [self._row_to_attempt_dict(r) for r in rows]
 
     def _row_to_attempt_dict(self, row: sqlite3.Row) -> Dict[str, Any]:

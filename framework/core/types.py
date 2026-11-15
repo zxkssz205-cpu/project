@@ -109,6 +109,7 @@ class Attempt:
     latency_ms: float = 0.0
     error: Optional[str] = None
     timestamp: str = field(default_factory=utc_now_iso)
+    source: str = "runs.db"
 
     def to_dict(self) -> dict:
         return asdict(self)

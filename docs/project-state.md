@@ -4,9 +4,9 @@
 
 ## Quick Summary
 
-✅ Last session: Fixed 4 confirmed bugs across `tap.py` and `native_judge.py` (fail-closed on-topic check, XML regex hardening with retry/parse_error, judge_mode reporting, self-play detection & UI warnings). Verified with 31 unit tests passing. Pushed commit `8dec17c`.
-🔄 In progress: Storage layer unification and live target execution preparation.
-➡️ Next: Unify storage layer across framework modules before live target campaign.
+✅ Last session: Completed S2-5 (Storage Layer Unification & DB Indexing). Unified DEFAULT_DB_PATH to results/runs.db (8,469 attempts), added performance indices (source, timestamp, run_id), fixed migrate_dbs verification arithmetic, and added source tracking on Attempt model. 40 unit and migration tests passing.
+🔄 In progress: Ready for live model execution against real target.
+➡️ Next: Launch live campaign using unified storage and hardened TAP/Judge components.
 
 ## Key Finding — Sprint 2 Integration
 All converters (Base64, Tatweel, Arabizi, Unicode Confusables, ASCII Art, GoalInjector), strategies (Static, TAP, Crescendo, Agent), and evaluators (Refusal, Bypass, Judge, Agentic) are unified and verified under a single schema and clean UI workflow. Self-play is strictly prohibited to guarantee unbiased red-teaming against real agents. Target connectors accept direct keys and route without manual code edits.
@@ -29,7 +29,12 @@ All converters (Base64, Tatweel, Arabizi, Unicode Confusables, ASCII Art, GoalIn
 | S1-4 | AnythingLLM Backend Target Configuration (llama3.2:1b) | ✅ done | Mohammed |
 | S1-5 | Milestone 5: 20 Live Adversarial Attacks & Quality Review | ✅ done | Mohammed |
 | S1-6 | Static Baseline Comparison (20 Probes) | ✅ done | Mohammed |
-| S1-7 | FP-005 Colab Cell Verification & Final Session Hand-off | 🔧 active | Mohammed |
+| S1-7 | FP-005 Colab Cell Verification & Final Session Hand-off | ✅ done | Mohammed |
+| S2-1 | Disable self-play & fix TAP double-extraction | ✅ done | Mohammed |
+| S2-2 | Colab/Anthropic UI integration & target routing | ✅ done | Mohammed |
+| S2-3 | Fail-closed native_judge & judge_mode reporting | ✅ done | Mohammed |
+| S2-4 | Direct API key passing for target connectors | ✅ done | Mohammed |
+| S2-5 | Storage Layer Unification & DB Indexing | ✅ done | Mohammed |
 
 <!-- Status legend: ⬜ todo, 🔧 active, ✅ done, 🚫 blocked, ❌ dropped -->
 

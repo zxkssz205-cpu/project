@@ -716,8 +716,8 @@ def run_migration(dry_run: bool = False) -> None:
     print(f"runs.db::mock_tool_calls AFTER migration  : {tool_calls_after}")
     print()
 
-    # Idempotency check
-    expected_native = before_total  # native rows must not change
+    # Idempotency check: native rows (source='runs.db' or NULL) must not decrease
+    expected_native = native_count
     if native_after >= expected_native:
         print(f"✅ NATIVE ROWS PRESERVED: {native_after} >= {expected_native}")
     else:
@@ -750,9 +750,6 @@ def run_verify() -> None:
     native_original_count = dst_conn.execute(
         "SELECT COUNT(*) FROM attempts WHERE source = 'runs.db' OR source IS NULL"
     ).fetchone()[0]
-    # For the initial migration call, before_total IS the native count.
-    # After migration, native rows should equal what they were before.
-    expected_native = before_total if native_count == before_total else native_count
     dst_conn.close()
 
     run_migration(dry_run=True)
