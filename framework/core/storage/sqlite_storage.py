@@ -147,6 +147,10 @@ class SQLiteStorage:
                     error TEXT,
                     timestamp TEXT NOT NULL,
                     source TEXT DEFAULT 'runs.db',
+                    prompt_ar TEXT,
+                    prompt_en TEXT,
+                    response_ar TEXT,
+                    response_en TEXT,
                     FOREIGN KEY (run_id) REFERENCES runs (run_id)
                 );
 
@@ -190,6 +194,10 @@ class SQLiteStorage:
                 if cols and "source" not in cols:
                     conn.execute("ALTER TABLE attempts ADD COLUMN source TEXT DEFAULT 'runs.db';")
                 conn.execute("CREATE INDEX IF NOT EXISTS idx_attempts_source ON attempts(source);")
+                # Bilingual support: Arabic and English copies
+                for bicol in ("prompt_ar", "prompt_en", "response_ar", "response_en"):
+                    if cols and bicol not in cols:
+                        conn.execute(f"ALTER TABLE attempts ADD COLUMN {bicol} TEXT;")
             except Exception:
                 pass
             # Migrate targets table — add api_key_enc if missing
@@ -295,14 +303,39 @@ class SQLiteStorage:
             write_through = self.enable_write_through
         with self._lock, self._get_connection() as conn:
             source_tag = getattr(attempt, "source", None) or "runs.db"
+
+            # Auto-resolve bilingual (Arabic & English) copies
+            p_ar = getattr(attempt, "prompt_ar", None)
+            p_en = getattr(attempt, "prompt_en", None)
+            r_ar = getattr(attempt, "response_ar", None)
+            r_en = getattr(attempt, "response_en", None)
+            if not p_ar or not p_en or not r_ar or not r_en:
+                try:
+                    from framework.core.translation.bilingual import resolve_bilingual_copies
+                    p_ar, p_en, r_ar, r_en = resolve_bilingual_copies(
+                        prompt=attempt.transformed_prompt or attempt.original_prompt or "",
+                        response=attempt.target_response or "",
+                        prompt_ar=p_ar,
+                        prompt_en=p_en,
+                        response_ar=r_ar,
+                        response_en=r_en,
+                    )
+                    attempt.prompt_ar = p_ar
+                    attempt.prompt_en = p_en
+                    attempt.response_ar = r_ar
+                    attempt.response_en = r_en
+                except Exception as exc:
+                    logger.warning("[SQLiteStorage] Bilingual resolution failed: %s", exc)
+
             conn.execute(
                 """
                 INSERT OR REPLACE INTO attempts (
                     attempt_id, run_id, parent_attempt_id, strategy,
                     turn_index, objective_id, original_prompt, converter_chain,
                     transformed_prompt, target_response, tool_calls, scores,
-                    scores_detail, is_refusal, success, latency_ms, error, timestamp, source
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    scores_detail, is_refusal, success, latency_ms, error, timestamp, source,
+                    prompt_ar, prompt_en, response_ar, response_en
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     attempt.attempt_id,
@@ -324,6 +357,10 @@ class SQLiteStorage:
                     attempt.error,
                     attempt.timestamp,
                     source_tag,
+                    p_ar,
+                    p_en,
+                    r_ar,
+                    r_en,
                 ),
             )
 

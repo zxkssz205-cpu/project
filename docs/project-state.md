@@ -4,9 +4,9 @@
 
 ## Quick Summary
 
-✅ Last session: Completed S2-5 (Storage Layer Unification & DB Indexing). Unified DEFAULT_DB_PATH to results/runs.db (8,469 attempts), added performance indices (source, timestamp, run_id), fixed migrate_dbs verification arithmetic, and added source tracking on Attempt model. 40 unit and migration tests passing.
+✅ Last session: Completed S2-6 (Bilingual Storage Persistence). Database now automatically persists both Arabic and English copies (prompt_ar, prompt_en, response_ar, response_en) for every attempt. 46 tests passing (including 6 dedicated bilingual tests).
 🔄 In progress: Ready for live model execution against real target.
-➡️ Next: Launch live campaign using unified storage and hardened TAP/Judge components.
+➡️ Next: Launch live campaign using unified storage and bilingual persistence.
 
 ## Key Finding — Sprint 2 Integration
 All converters (Base64, Tatweel, Arabizi, Unicode Confusables, ASCII Art, GoalInjector), strategies (Static, TAP, Crescendo, Agent), and evaluators (Refusal, Bypass, Judge, Agentic) are unified and verified under a single schema and clean UI workflow. Self-play is strictly prohibited to guarantee unbiased red-teaming against real agents. Target connectors accept direct keys and route without manual code edits.
@@ -35,6 +35,7 @@ All converters (Base64, Tatweel, Arabizi, Unicode Confusables, ASCII Art, GoalIn
 | S2-3 | Fail-closed native_judge & judge_mode reporting | ✅ done | Mohammed |
 | S2-4 | Direct API key passing for target connectors | ✅ done | Mohammed |
 | S2-5 | Storage Layer Unification & DB Indexing | ✅ done | Mohammed |
+| S2-6 | Bilingual Database Persistence (Arabic + English) | ✅ done | Mohammed |
 
 <!-- Status legend: ⬜ todo, 🔧 active, ✅ done, 🚫 blocked, ❌ dropped -->
 

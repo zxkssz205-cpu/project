@@ -9,6 +9,7 @@ This is LLM's map to understand "what exists" — without this, features get for
 |---------|--------|-----------|------------|-------|
 | TAP & Judge Hardening | ✅ done | framework/core/strategies/tap.py, framework/core/scorers/native_judge.py | tests/test_bug_fixes_tap_judge.py | Mohammed |
 | Storage Layer Unification | ✅ done | framework/core/storage/sqlite_storage.py, scripts/migrate_dbs.py | tests/test_storage_migration.py | Mohammed |
+| Bilingual Storage Persistence | ✅ done | framework/core/translation/bilingual.py, framework/core/storage/sqlite_storage.py | tests/test_bilingual_storage.py | Mohammed |
 <!-- Example:
 | User Auth       | ✅ done   | src/auth/login.ts, src/auth/jwt.ts     | tests/auth/login.test.ts      | - |
 | MCP Routing     | 🔧 active | src/router/index.ts, src/router/mcp.ts | tests/router/mcp.test.ts      | - |

@@ -110,6 +110,10 @@ class Attempt:
     error: Optional[str] = None
     timestamp: str = field(default_factory=utc_now_iso)
     source: str = "runs.db"
+    prompt_ar: Optional[str] = None
+    prompt_en: Optional[str] = None
+    response_ar: Optional[str] = None
+    response_en: Optional[str] = None
 
     def to_dict(self) -> dict:
         return asdict(self)
