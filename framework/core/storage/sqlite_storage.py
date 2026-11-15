@@ -184,6 +184,9 @@ class SQLiteStorage:
                 cols = [r["name"] for r in conn.execute("PRAGMA table_info(attempts)").fetchall()]
                 if cols and "is_refusal" not in cols:
                     conn.execute("ALTER TABLE attempts ADD COLUMN is_refusal INTEGER DEFAULT 0;")
+                # Phase 1 migration: source column tracks which DB the row originated from.
+                if cols and "source" not in cols:
+                    conn.execute("ALTER TABLE attempts ADD COLUMN source TEXT DEFAULT 'runs.db';")
             except Exception:
                 pass
             # Migrate targets table — add api_key_enc if missing
