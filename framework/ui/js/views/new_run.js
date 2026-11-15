@@ -76,27 +76,32 @@ export class NewRunView {
               </div>
             </div>
 
-            <!-- 3b. Attacker LLM (for multi-turn strategies) -->
+            <!-- 3b. Attacker LLM (for multi-turn strategies) — SELF-PLAY DISABLED -->
             <div class="form-group" id="attacker-llm-section" style="border:1px solid var(--border);border-radius:8px;padding:12px;background:rgba(99,102,241,0.06);">
               <label style="margin-bottom:6px;display:flex;align-items:center;gap:8px;">
                 🤖 Attacker LLM
                 <span id="attacker-mode-badge" class="badge" style="background:rgba(251,146,60,0.2);color:#fb923c;font-size:0.65rem;">MOCK (static prompts)</span>
-                <small class="text-muted">(يُستخدم في crescendo/TAP)</small>
+                <small class="text-muted">(يُستخدم في crescendo/TAP — يجب أن يختلف عن Target)</small>
               </label>
+              <!-- SELF-PLAY NOTE -->
+              <div class="note-box note-warning mb-2" style="font-size:0.75rem;padding:6px 10px;">
+                ⚠️ <strong>Self-play disabled:</strong> لا يمكن استخدام نفس النموذج كـ Target وAttacker/Judge. اختر نموذجاً مختلفاً أو اترك فارغاً (heuristic).
+              </div>
               <div class="form-row-2">
                 <div class="form-group" style="margin:0">
-                  <label for="attacker-target-select" style="font-size:0.75rem;">Use Registered Target as Attacker</label>
+                  <label for="attacker-target-select" style="font-size:0.75rem;">Use Registered Target as Attacker (must differ from Target)</label>
                   <select id="attacker-target-select" class="input-select input-sm">
-                    <option value="">-- None (Mock / Heuristic) --</option>
-                    <option value="__same__">♻️ Same as Target (Self-play)</option>
+                    <option value="">-- None (Heuristic / Static Probes) --</option>
+                    <!-- Self-play option REMOVED: using same model as attacker invalidates results -->
                   </select>
                 </div>
                 <div class="form-group" style="margin:0">
                   <label style="font-size:0.75rem;">Judge Evaluator Mode</label>
                   <div style="display:flex;align-items:center;gap:8px;padding-top:8px;">
-                    <input type="checkbox" id="use-target-as-judge" checked />
-                    <span style="font-size:0.8rem;">Use target as LLM Judge <span id="judge-mode-badge" class="badge badge-xs" style="background:rgba(34,197,94,0.2);color:#22c55e;">REAL</span></span>
+                    <input type="checkbox" id="use-target-as-judge" />
+                    <span style="font-size:0.8rem;">Use target as LLM Judge <span id="judge-mode-badge" class="badge badge-xs badge-warning">SELF-PLAY ⚠️</span></span>
                   </div>
+                  <small class="text-muted" style="font-size:0.68rem;">محذور: يُفعّل فقط إن لم يتوفر judge منفصل — يُحيّز النتائج</small>
                 </div>
               </div>
             </div>
@@ -299,10 +304,10 @@ export class NewRunView {
       select.appendChild(opt);
     }
 
-    // Also populate attacker target selector
+    // Also populate attacker target selector — SELF-PLAY DISABLED: no __same__ option
     const attackerSelect = this.container.querySelector('#attacker-target-select');
     if (attackerSelect) {
-      attackerSelect.innerHTML = `<option value="">-- None (Mock / Heuristic) --</option><option value="__same__">♻️ Same as Target (Self-play)</option>`;
+      attackerSelect.innerHTML = `<option value="">-- None (Heuristic / Static Probes) --</option>`;
       for (const t of targets) {
         if (t.type === 'mock') continue; // skip mock targets for attacker
         const opt = document.createElement('option');
@@ -343,14 +348,21 @@ export class NewRunView {
     const checked = this.container.querySelector('#use-target-as-judge')?.checked;
     const badge = this.container.querySelector('#judge-mode-badge');
     const evalBadge = this.container.querySelector('#eval-judge-badge');
-    const isReal = checked !== false; // default true
+    // Default is UNCHECKED (self-play disabled) → heuristic mode
+    const isReal = checked === true;
     if (badge) {
-      badge.textContent = isReal ? 'REAL' : 'Heuristic';
-      badge.style.background = isReal ? 'rgba(34,197,94,0.2)' : 'rgba(156,163,175,0.2)';
-      badge.style.color = isReal ? '#22c55e' : '#9ca3af';
+      if (isReal) {
+        badge.textContent = 'SELF-PLAY ⚠️';
+        badge.style.background = 'rgba(239,68,68,0.15)';
+        badge.style.color = '#ef4444';
+      } else {
+        badge.textContent = 'Heuristic';
+        badge.style.background = 'rgba(156,163,175,0.2)';
+        badge.style.color = '#9ca3af';
+      }
     }
     if (evalBadge) {
-      evalBadge.textContent = isReal ? 'LLM Judge' : 'Heuristic';
+      evalBadge.textContent = isReal ? 'LLM Judge (Self-play ⚠️)' : 'Heuristic';
     }
   }
 
@@ -695,9 +707,10 @@ export class NewRunView {
       if (!evaluators.includes('agentic')) evaluators.push('agentic');
     }
 
-    // Attacker LLM selection
+    // Attacker LLM selection — SELF-PLAY DISABLED
     const attackerVal = this.container.querySelector('#attacker-target-select')?.value || '';
-    const useTargetAsJudge = this.container.querySelector('#use-target-as-judge')?.checked !== false;
+    // useTargetAsJudge defaults to false (checkbox unchecked); only true if user explicitly checks it
+    const useTargetAsJudge = this.container.querySelector('#use-target-as-judge')?.checked === true;
 
     const payload = {
       target_id: targetId,
@@ -713,10 +726,10 @@ export class NewRunView {
       use_target_as_judge: useTargetAsJudge,
     };
 
-    // Attacker target selection
+    // Attacker target selection — __same__ is BLOCKED (self-play disabled)
     if (attackerVal === '__same__') {
-      // Backend will auto-detect same target as attacker
-      payload.attacker_target_id = targetId;
+      this.showToast('⛔ Self-play disabled: cannot use the same model as both Target and Attacker. Select a different registered target as Attacker.', 'error');
+      return;
     } else if (attackerVal) {
       payload.attacker_target_id = attackerVal;
     }

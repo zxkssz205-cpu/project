@@ -98,30 +98,17 @@ class Orchestrator:
                 except Exception:
                     pass
         else:
-            # Self-play: reuse the real target model as attacker when possible.
-            _self_play_client = None
-            try:
-                _tref = str(getattr(config, "target_ref", "") or "")
-                _tparams = dict(getattr(config, "target_params", {}) or {})
-                _low = _tref.lower().strip()
-                if not (_low.startswith("mock") or _low == ""):
-                    _self_play_client = AttackerClient.from_target_ref(
-                        _tref, _tparams, event_callback=_on_attacker_call
-                    )
-                    logger.info("[Orchestrator] Attacker self-play wired from target %r", _tref)
-            except Exception as _e:
-                logger.debug("[Orchestrator] Attacker self-play unavailable: %s", _e)
-                _self_play_client = None
-            if _self_play_client is not None:
-                self.attacker_client = _self_play_client
-            else:
-                # No silent fake: explicit unconfigured client that errors loudly
-                # on use and is clearly flagged in run metadata.
-                self.attacker_client = AttackerClient(event_callback=_on_attacker_call)
-                logger.warning(
-                    "[Orchestrator] No real attacker LLM configured — "
-                    "multi-turn strategies will report ATTACKER_NOT_CONFIGURED instead of fake prompts."
-                )
+            # Self-play is DISABLED: using the target model as attacker introduces
+            # bias and invalidates red-team results against a real agent.
+            # An explicit attacker_client, attacker_generator, or strategy_params
+            # attacker_client must be provided for multi-turn strategies (TAP/Crescendo).
+            self.attacker_client = AttackerClient(event_callback=_on_attacker_call)
+            logger.warning(
+                "[Orchestrator] SELF-PLAY DISABLED — no real attacker LLM configured. "
+                "Multi-turn strategies (TAP/Crescendo) require an explicit attacker LLM. "
+                "Configure 'attacker_target_id' in the UI (Attacker LLM section) pointing "
+                "to a DIFFERENT model than the target. Static strategies are unaffected."
+            )
 
         # Target connector adapter
         self.target = target_connector or create_target_connector(

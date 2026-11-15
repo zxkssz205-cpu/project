@@ -103,6 +103,10 @@ def test_crescendo_old_vs_new_regression():
 def test_tap_old_vs_new_regression():
     """
     Verify that NativeTAPAttack.execute() drives TAPStrategy with identical logic.
+
+    AttackerClient.generate_async() now returns the full raw LLM text (including
+    XML tags). TAPStrategy extracts <prompt>...</prompt> itself. So DeterministicAttackerGen
+    must return responses with proper <prompt> blocks.
     """
     target = MockTarget(seed=42)
     attacker_gen = DeterministicAttackerGen([

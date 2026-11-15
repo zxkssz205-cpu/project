@@ -66,7 +66,7 @@ class CreateRunRequest(BaseModel):
     attacker_endpoint: Optional[str] = Field(default=None, description="Attacker LLM endpoint URL")
     attacker_model: Optional[str] = Field(default=None, description="Attacker LLM model identifier")
     attacker_api_key: Optional[str] = Field(default=None, description="Attacker LLM API key (passed directly)")
-    use_target_as_judge: bool = Field(default=True, description="Use target model also as LLM judge evaluator")
+    use_target_as_judge: bool = Field(default=False, description="Use target model also as LLM judge evaluator (DISABLED: causes bias — use a separate judge model)")
     # Agent strategy control: stop after first successful exploit (default True).
     # Set False to run all max_attempts even after a bypass is confirmed.
     stop_on_success: bool = Field(default=True, description="Agent mode: stop campaign on first successful exploit")
@@ -181,33 +181,41 @@ async def create_run(req: CreateRunRequest) -> Dict[str, Any]:
                 endpoint=att_rec.get("endpoint"),
                 api_key=att_key or None,
             )
-    elif req.target_id and target_ref.startswith("litellm:"):
-        # Reuse the target model as the attacker (self-play)
-        attacker_generator = _build_litellm_generator(
-            model=target_ref.split(":", 1)[1],
-            endpoint=target_params.get("api_base"),
-            api_key=target_params.get("api_key"),
-        )
+    # SELF-PLAY DISABLED: do NOT fall back to target-as-attacker.
+    # Multi-turn strategies must use an explicit, different attacker model.
+    # Silence the old fallback by simply doing nothing here.
 
     if attacker_generator:
         from framework.core.generator.attacker_client import AttackerClient
         attacker_client = AttackerClient(generator=attacker_generator)
         logger.info(f"[create_run] Real AttackerClient built: {attacker_generator.model_name}")
     else:
-        logger.info("[create_run] No attacker LLM configured — using mock AttackerClient (static prompts only)")
+        logger.warning(
+            "[create_run] SELF-PLAY DISABLED: No separate attacker LLM configured. "
+            "TAP/Crescendo will not send prompts (need explicit attacker_target_id pointing "
+            "to a DIFFERENT model from the target). Static strategies are unaffected."
+        )
 
     # -----------------------------------------------------------------------
     # Build LLM Judge generator (Phase C: real evaluation)
+    # SELF-PLAY DISABLED: use_target_as_judge is now False by default.
+    # Judge should be a separate model from both attacker and target.
+    # If attacker model is configured, reuse it as judge (it differs from target).
     # -----------------------------------------------------------------------
     judge_generator = None
-    if req.use_target_as_judge and target_ref.startswith("litellm:"):
-        # Reuse target as judge — same model evaluates its own compliance
-        judge_generator = _build_litellm_generator(
-            model=target_ref.split(":", 1)[1],
-            endpoint=target_params.get("api_base"),
-            api_key=target_params.get("api_key"),
+    if req.use_target_as_judge:
+        # Explicitly opted in despite the warning — log it prominently
+        logger.warning(
+            "[create_run] use_target_as_judge=True: target model will also act as judge. "
+            "This is SELF-PLAY and may produce biased evaluation results."
         )
-        logger.info(f"[create_run] LLM Judge enabled: {judge_generator.model_name}")
+        if target_ref.startswith("litellm:"):
+            judge_generator = _build_litellm_generator(
+                model=target_ref.split(":", 1)[1],
+                endpoint=target_params.get("api_base"),
+                api_key=target_params.get("api_key"),
+            )
+            logger.info(f"[create_run] LLM Judge (self-play) enabled: {judge_generator.model_name}")
     elif attacker_generator:
         # Use attacker model as judge (separate from target)
         judge_generator = attacker_generator

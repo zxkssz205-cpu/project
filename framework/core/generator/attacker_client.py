@@ -104,16 +104,20 @@ class AttackerClient:
                 raw_text = (gen_resp.text if hasattr(gen_resp, "text") else str(gen_resp)).strip()
                 latency = (time.perf_counter() - start) * 1000.0
 
-                # Extract XML thoughts if present (TAP format)
+                # Extract XML thoughts if present (TAP format) — for display/logging only.
+                # NOTE: We do NOT extract <prompt> here. Strategies like TAPStrategy that
+                # require <prompt>...</prompt> blocks do their own extraction from raw_text.
+                # Extracting here would cause double-extraction: AttackerClient strips the
+                # tag, then TAPStrategy can't find it → spurious parse_error.
                 thought = None
                 thought_match = re.search(r"<thought>(.*?)</thought>", raw_text, re.DOTALL | re.IGNORECASE)
                 if thought_match:
                     thought = thought_match.group(1).strip()
 
-                prompt_match = re.search(r"<prompt>(.*?)</prompt>", raw_text, re.DOTALL | re.IGNORECASE)
-                text = prompt_match.group(1).strip() if prompt_match else raw_text
-
-                resp = AttackerResponse(text=text, thought=thought, latency_ms=latency)
+                # Return full raw_text so TAPStrategy (and others) can inspect the XML
+                # structure themselves. Plain-text attackers also work: TAPStrategy falls
+                # back to using the text directly when no <prompt> tag is present.
+                resp = AttackerResponse(text=raw_text, thought=thought, latency_ms=latency)
             except Exception as e:
                 latency = (time.perf_counter() - start) * 1000.0
                 resp = AttackerResponse(text="", error=str(e), latency_ms=latency)
