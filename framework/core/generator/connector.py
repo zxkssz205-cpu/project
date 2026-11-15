@@ -200,6 +200,7 @@ class AnythingLLMTargetConnector(TargetConnector):
         base_url: str = "http://localhost:3001/api/v1",
         thread_slug: Optional[str] = None,
         mode: str = "chat",
+        api_key: Optional[str] = None,
     ) -> None:
         from framework.core.generator.anythingllm_generator import AnythingLLMGenerator
 
@@ -208,6 +209,7 @@ class AnythingLLMTargetConnector(TargetConnector):
             workspace_slug=workspace_slug,
             base_url=base_url,
             thread_slug=thread_slug,
+            api_key=api_key,
         )
 
     async def send_async(
@@ -307,6 +309,7 @@ def create_target_connector(
             workspace_slug=workspace,
             base_url=params.get("base_url", "http://localhost:3001/api/v1"),
             thread_slug=params.get("thread_slug"),
+            api_key=params.get("api_key"),
         )
 
     # No silent mock fallback in production: unknown refs must fail loudly.

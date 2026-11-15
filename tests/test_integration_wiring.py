@@ -57,14 +57,15 @@ class TestCreateTargetConnector:
         assert conn.model_config.api_base is None  # No custom endpoint
 
     def test_anythingllm_uses_model_as_workspace_slug(self):
-        """AnythingLLM connector uses workspace slug from ref, not endpoint."""
+        """AnythingLLM connector uses workspace slug from ref and accepts api_key directly."""
         from framework.core.generator.connector import create_target_connector, AnythingLLMTargetConnector
         conn = create_target_connector(
             "anythingllm:shhs",
-            params={"base_url": "http://127.0.0.1:3001/api/v1"},
+            params={"base_url": "http://127.0.0.1:3001/api/v1", "api_key": "test-key-anything-999"},
         )
         assert isinstance(conn, AnythingLLMTargetConnector)
         assert conn.generator.workspace_slug == "shhs"
+        assert conn.generator._api_key == "test-key-anything-999"
 
     def test_mock_connector_created(self):
         """Mock connector works with FRAMEWORK_ALLOW_MOCK=1."""

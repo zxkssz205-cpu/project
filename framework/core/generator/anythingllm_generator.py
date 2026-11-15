@@ -123,6 +123,7 @@ class AnythingLLMGenerator:
         base_url: str = _DEFAULT_BASE_URL,
         timeout: int = _DEFAULT_TIMEOUT,
         thread_slug: Optional[str] = None,
+        api_key: Optional[str] = None,
         **_ignored: object,
     ) -> None:
         if _ignored:
@@ -137,17 +138,17 @@ class AnythingLLMGenerator:
         self.role = "target"
         self.model_name = f"anythingllm:{self.workspace_slug}"
 
-        # ── P0 SECURITY: env-only key handling (no desktop-DB fallback) ──
-        api_key = os.environ.get(_API_KEY_ENV, "").strip()
+        # ── P0 SECURITY: accept explicit key or read from environment ──
+        resolved_key = (api_key or os.environ.get(_API_KEY_ENV, "")).strip()
 
-        if not api_key:
+        if not resolved_key:
             raise RuntimeError(
                 f"[AnythingLLMGenerator] Environment variable '{_API_KEY_ENV}' "
-                "is not set or is empty. "
-                "Set it with: $env:ANYTHINGLLM_API_KEY='your-key'  (PowerShell) "
-                "or export ANYTHINGLLM_API_KEY=your-key  (bash)."
+                "is not set or empty, and no direct API key was provided. "
+                "Set it with: $env:ANYTHINGLLM_API_KEY='your-key' (PowerShell) "
+                "or pass the API key in the target configuration."
             )
-        self._api_key = api_key
+        self._api_key = resolved_key
 
         # ── بناء headers مرة واحدة عند التهيئة ───────────────────────────
         self._headers: dict[str, str] = {
