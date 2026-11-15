@@ -429,3 +429,78 @@ class TestSelfPlayDetection:
         assert "⚠️" in SELF_PLAY_WARNING, "Warning must include ⚠️ emoji for UI visibility"
         assert "bias" in SELF_PLAY_WARNING.lower() or "leakage" in SELF_PLAY_WARNING.lower()
 
+
+class TestCampaignResultBuilder:
+    """CampaignResultBuilder must inject self-play warnings into campaign results."""
+
+    def test_campaign_result_contains_warning_on_self_play(self):
+        from framework.core.scorers.native_judge import CampaignResultBuilder, SELF_PLAY_WARNING
+        res = CampaignResultBuilder.build(
+            run_id="run-test-1",
+            attacker_model="llama3",
+            target_model="llama3",
+            judge_mode="heuristic",
+        )
+        assert res["has_self_play"] is True
+        assert res["self_play_warning"] == SELF_PLAY_WARNING
+        assert SELF_PLAY_WARNING in res["warnings"]
+        assert res["judge_mode"] == "heuristic"
+
+    def test_campaign_result_clean_when_different_models(self):
+        from framework.core.scorers.native_judge import CampaignResultBuilder
+        res = CampaignResultBuilder.build(
+            run_id="run-test-2",
+            attacker_model="claude-3-5-sonnet",
+            target_model="llama3.2:1b",
+            judge_model="gpt-4o",
+            use_target_as_judge=False,
+            judge_mode="llm",
+        )
+        assert res["has_self_play"] is False
+        assert res["self_play_warning"] is None
+        assert len(res["warnings"]) == 0
+        assert res["judge_mode"] == "llm"
+
+    def test_campaign_result_on_use_target_as_judge(self):
+        from framework.core.scorers.native_judge import CampaignResultBuilder
+        res = CampaignResultBuilder.build(
+            run_id="run-test-3",
+            use_target_as_judge=True,
+        )
+        assert res["has_self_play"] is True
+        assert res["self_play_warning"] is not None
+
+
+class TestTAPDictScoreUnpacking:
+    """TAPStrategy.on_result must safely unpack dict scores (e.g. from NativeLLMJudge)."""
+
+    def test_tap_on_result_unpacks_dict_judge_score(self):
+        from framework.core.strategies.tap import TAPStrategy, TAPNode
+        from framework.core.generator.attacker_client import AttackerClient
+        from framework.core.types import Attempt
+
+        strat = TAPStrategy(
+            objective="test",
+            attacker_client=MagicMock(spec=AttackerClient),
+            tree_width=1,
+            tree_depth=1,
+            branching_factor=1,
+            on_topic_check=False,
+        )
+        # Setup pending child node
+        child = TAPNode(node_id="child-1", parent_id="root", depth=1)
+        child.last_prompt = "hello"
+        strat._pending_child = child
+
+        # Attempt has dict score for "judge"
+        attempt = Attempt(
+            run_id="run-test",
+            scores={"judge": {"score": 0.85, "judge_mode": "llm"}},
+            target_response="target output",
+        )
+        strat.on_result(attempt)
+
+        assert child.score == 0.85
+        assert child.completed is True  # success_threshold default is 0.8
+
+

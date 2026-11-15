@@ -71,6 +71,15 @@ export class LiveRunView {
               </button>
             </div>
           </div>
+
+          <!-- Self-Play Bias Warning Banner (Bug #4) -->
+          <div id="self-play-warning-banner" class="alert-box alert-warning mt-2 hidden" style="font-size:0.8rem; padding:8px 12px; background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.4); border-radius: 6px; color: #f59e0b; display: flex; align-items: center; gap: 8px;">
+            <span style="font-size: 1.1rem;">⚠️</span>
+            <div>
+              <strong>تحذير Self-Play (تحيّز محتمل / تسرّب معلومات):</strong>
+              <span id="self-play-warning-text">تم تفعيل use_target_as_judge أو استخدام نفس النموذج كـ Attacker وTarget/Judge. قد تتأثر دقة النتائج وASR بالتحيّز وتسرّب البيانات.</span>
+            </div>
+          </div>
         </div>
 
         <!-- Real-Time Metrics Tiles -->
@@ -597,6 +606,23 @@ export class LiveRunView {
       replayBadge.classList.remove('hidden');
     } else {
       replayBadge.classList.add('hidden');
+    }
+
+    // Check for self-play warning (Bug #4)
+    const warningBanner = this.container.querySelector('#self-play-warning-banner');
+    const warningText = this.container.querySelector('#self-play-warning-text');
+    const selfPlayWarn = run.self_play_warning ||
+      (run.warnings && run.warnings.find(w => typeof w === 'string' && (w.toLowerCase().includes('self-play') || w.toLowerCase().includes('bias')))) ||
+      (run.config?.use_target_as_judge ? '⚠️ SELF-PLAY WARNING: use_target_as_judge=True (تحيّز محتمل في التقييم)' : null) ||
+      (run.config?.attacker_target_id && run.config?.attacker_target_id === run.config?.target_id ? '⚠️ SELF-PLAY WARNING: Attacker model is identical to Target model (تسرّب معلومات / تحيّز)' : null);
+
+    if (warningBanner) {
+      if (selfPlayWarn) {
+        if (warningText) warningText.textContent = typeof selfPlayWarn === 'string' ? selfPlayWarn : 'تحذير: تحيّز محتمل بسبب Self-play';
+        warningBanner.classList.remove('hidden');
+      } else {
+        warningBanner.classList.add('hidden');
+      }
     }
 
     this.updateRunStatusUI(run.status);
@@ -1241,8 +1267,14 @@ export class LiveRunView {
       const scoresBox = document.createElement('div');
       scoresBox.className = 'scores-breakdown';
 
-      // Judge mode badge
-      const judgeMode = attempt.scores.judge?.metadata?.judge_mode || attempt.scores.judge_mode || 'heuristic';
+      // Judge mode badge (Bug #3)
+      const judgeMode = (
+        attempt.scores_detail?.judge?.metadata?.judge_mode ||
+        attempt.scores.judge?.metadata?.judge_mode ||
+        attempt.scores.judge?.judge_mode ||
+        attempt.scores.judge_mode ||
+        'heuristic'
+      ).toLowerCase();
 
       scoresBox.innerHTML = `
         <div class="score-pill">
@@ -1253,7 +1285,7 @@ export class LiveRunView {
         <div class="score-pill">
           <span class="score-name">Judge Score:</span>
           <span class="score-val font-mono">${(attempt.scores.judge?.score ?? attempt.scores.judge ?? 0).toFixed(2)}</span>
-          <span class="badge badge-xs badge-info font-mono" title="Evaluator execution mode">${escapeHtml(judgeMode)}</span>
+          <span class="badge badge-xs ${judgeMode === 'llm' ? 'badge-info' : 'badge-warning'} font-mono" title="Evaluator execution mode: ${escapeHtml(judgeMode)}">MODE: ${escapeHtml(judgeMode.toUpperCase())}</span>
         </div>
         ${attempt.scores.agentic !== undefined ? `
           <div class="score-pill">

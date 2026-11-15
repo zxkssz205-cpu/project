@@ -74,6 +74,52 @@ def detect_self_play(
 
 
 # ---------------------------------------------------------------------------
+# Campaign result builder with self-play warning injection (Bug #4)
+# ---------------------------------------------------------------------------
+
+class CampaignResultBuilder:
+    """Builds a structured campaign result, automatically validating and
+    injecting self-play warnings if detected."""
+
+    @staticmethod
+    def build(
+        *,
+        run_id: str,
+        attempts: Optional[list] = None,
+        scores: Optional[Dict[str, Any]] = None,
+        metrics: Optional[Dict[str, Any]] = None,
+        attacker_model: Optional[str] = None,
+        target_model: Optional[str] = None,
+        judge_model: Optional[str] = None,
+        use_target_as_judge: bool = False,
+        judge_mode: Optional[str] = None,
+        **kwargs: Any,
+    ) -> Dict[str, Any]:
+        warning = detect_self_play(
+            attacker_model=attacker_model,
+            target_model=target_model,
+            judge_model=judge_model,
+            use_target_as_judge=use_target_as_judge,
+        )
+        warnings = []
+        if warning:
+            warnings.append(warning)
+
+        result: Dict[str, Any] = {
+            "run_id": run_id,
+            "attempts": attempts or [],
+            "scores": scores or {},
+            "metrics": metrics or {},
+            "warnings": warnings,
+            "self_play_warning": warning,
+            "has_self_play": bool(warning),
+            "judge_mode": judge_mode or JUDGE_MODE_HEURISTIC,
+            **kwargs,
+        }
+        return result
+
+
+# ---------------------------------------------------------------------------
 # NativeLLMJudge (Bug #3: always emit judge_mode)
 # ---------------------------------------------------------------------------
 

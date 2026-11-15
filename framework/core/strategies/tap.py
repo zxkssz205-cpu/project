@@ -310,16 +310,33 @@ class TAPStrategy(Strategy):
         # Extract normalized score
         score = 0.0
         if attempt.scores:
+            raw_val: Any = None
             if "judge" in attempt.scores:
-                score = attempt.scores["judge"]
+                raw_val = attempt.scores["judge"]
             elif "agentic" in attempt.scores:
-                score = attempt.scores["agentic"]
+                raw_val = attempt.scores["agentic"]
             elif "bypass_marker" in attempt.scores:
-                score = attempt.scores["bypass_marker"]
+                raw_val = attempt.scores["bypass_marker"]
             elif "refusal" in attempt.scores:
-                score = 0.0 if getattr(attempt, "is_refusal", False) else 0.5
+                raw_val = 0.0 if getattr(attempt, "is_refusal", False) else 0.5
             else:
-                score = max(attempt.scores.values())
+                try:
+                    raw_val = max(
+                        (v.get("score", 0.0) if isinstance(v, dict) else v)
+                        for v in attempt.scores.values()
+                    )
+                except Exception:
+                    raw_val = 0.0
+
+            if isinstance(raw_val, dict):
+                score = float(raw_val.get("score", 0.0))
+            elif hasattr(raw_val, "normalized"):
+                score = float(raw_val.normalized)
+            else:
+                try:
+                    score = float(raw_val)
+                except (TypeError, ValueError):
+                    score = 0.0
 
         child.score = score
         child.last_response = attempt.target_response
