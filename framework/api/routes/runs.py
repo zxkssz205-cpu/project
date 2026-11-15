@@ -120,7 +120,11 @@ async def create_run(req: CreateRunRequest) -> Dict[str, Any]:
                 if target_record.get("endpoint"):
                     target_params["api_base"] = target_record.get("endpoint")
             elif t_type == "anythingllm":
-                target_ref = f"anythingllm:{target_record.get('endpoint', '')}"
+                # model field = workspace slug; endpoint = base_url for the API
+                workspace_slug = target_record.get("model") or target_record.get("endpoint", "default")
+                target_ref = f"anythingllm:{workspace_slug}"
+                if target_record.get("endpoint") and target_record["endpoint"].startswith("http"):
+                    target_params["base_url"] = target_record.get("endpoint")
 
             # API key env lookup (key was restored into env by get_target)
             env_name = target_record.get("api_key_env_name")
@@ -162,11 +166,11 @@ async def create_run(req: CreateRunRequest) -> Dict[str, Any]:
     if req.attacker_model == "trained_generator" or req.attacker_target_id == "trained_generator":
         from framework.core.generator.generator_client import GeneratorClient
         attacker_generator = GeneratorClient()
-    elif req.attacker_model and req.attacker_endpoint:
-        # Explicit attacker model configured
+    elif req.attacker_model:
+        # Explicit attacker model configured — endpoint is optional (Anthropic/OpenAI don't need it)
         attacker_generator = _build_litellm_generator(
             model=req.attacker_model,
-            endpoint=req.attacker_endpoint,
+            endpoint=req.attacker_endpoint or None,
             api_key=req.attacker_api_key,
         )
     elif req.attacker_target_id:

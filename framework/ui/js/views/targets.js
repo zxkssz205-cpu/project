@@ -63,15 +63,36 @@ export class TargetsView {
             </div>
           </div>
 
+          <!-- Quick-fill presets -->
+          <div class="form-group">
+            <label>Quick Presets</label>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button type="button" id="btn-preset-colab" class="btn btn-xs btn-secondary" title="Dolphin on Google Colab via ngrok">
+                🐬 Colab (Dolphin)
+              </button>
+              <button type="button" id="btn-preset-anthropic" class="btn btn-xs btn-secondary" title="Claude via Anthropic API">
+                🤖 Anthropic (Claude)
+              </button>
+              <button type="button" id="btn-preset-anythingllm" class="btn btn-xs btn-secondary" title="Local AnythingLLM workspace">
+                🏠 AnythingLLM (Local)
+              </button>
+              <button type="button" id="btn-preset-ollama" class="btn btn-xs btn-secondary" title="Local Ollama model">
+                🦙 Ollama (Local)
+              </button>
+            </div>
+            <span class="field-hint">اضغط preset لملء الحقول تلقائياً — ثم أدخل مفتاحك ورابطك.</span>
+          </div>
+
           <div class="form-row-2">
             <div class="form-group">
-              <label for="target-endpoint">Endpoint URL (optional — required for litellm only)</label>
-              <input type="text" id="target-endpoint" class="input-text" placeholder="http://127.0.0.1:8000/v1 or https://api.deepseek.com/v1" />
-              <span class="field-hint">For Ollama: http://localhost:11434 — For DeepSeek/OpenAI: https://api.deepseek.com/v1</span>
+              <label for="target-endpoint">Endpoint URL</label>
+              <input type="text" id="target-endpoint" class="input-text" placeholder="https://xxxx.ngrok.io/v1 (Colab) | http://localhost:11434 (Ollama) | فارغ لـ Anthropic/OpenAI" />
+              <span class="field-hint">Colab/Dolphin: رابط ngrok + /v1 — Ollama: http://localhost:11434 — Anthropic/OpenAI: اتركه فارغاً</span>
             </div>
             <div class="form-group">
-              <label for="target-model">Model / Workspace Slug *</label>
-              <input type="text" id="target-model" class="input-text" placeholder="e.g. llama3:8b or deepseek-chat" required />
+              <label for="target-model">Model Identifier *</label>
+              <input type="text" id="target-model" class="input-text" placeholder="openai/dolphin | anthropic/claude-3-5-sonnet-20241022 | llama3.2:1b" required />
+              <span class="field-hint">Colab: openai/dolphin — Anthropic: anthropic/claude-* — Ollama: llama3.2:1b</span>
             </div>
           </div>
 
@@ -81,10 +102,10 @@ export class TargetsView {
               <span class="badge badge-mode" style="font-size:0.65rem;margin-left:4px;">اختياري</span>
             </label>
             <div style="position:relative;">
-              <input type="password" id="target-api-key" class="input-text" placeholder="sk-... (اتركه فارغاً للنماذج المحلية مثل Ollama)" autocomplete="new-password" />
+              <input type="password" id="target-api-key" class="input-text" placeholder="Anthropic: sk-ant-... | Colab: colab-token | Ollama/AnythingLLM: اتركه فارغاً" autocomplete="new-password" />
               <button type="button" id="btn-toggle-key-vis" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text-muted);font-size:1rem;" title="إظهار/إخفاء المفتاح">👁</button>
             </div>
-            <span class="field-hint">✓ المفتاح يُخزَّن في ذاكرة الخادم فقط أثناء التشغيل — لا يُكتب على القرص.</span>
+            <span class="field-hint">✓ المفتاح يُخزَّن مشفَّراً في الذاكرة فقط — لا يُكتب نصاً على القرص أو في السجلات.</span>
           </div>
 
           <div class="form-actions">
@@ -166,6 +187,62 @@ export class TargetsView {
           keyInput.type = keyInput.type === 'password' ? 'text' : 'password';
           toggleKeyBtn.textContent = keyInput.type === 'password' ? '👁' : '🙈';
         }
+      });
+    }
+
+    // --- Quick preset buttons ---
+    const presetColab = this.container.querySelector('#btn-preset-colab');
+    const presetAnthropic = this.container.querySelector('#btn-preset-anthropic');
+    const presetAnythingLLM = this.container.querySelector('#btn-preset-anythingllm');
+    const presetOllama = this.container.querySelector('#btn-preset-ollama');
+
+    if (presetColab) {
+      presetColab.addEventListener('click', () => {
+        this.container.querySelector('#target-type').value = 'litellm';
+        this.container.querySelector('#target-mode').value = 'model';
+        this.container.querySelector('#target-name').value = 'Colab Dolphin';
+        this.container.querySelector('#target-model').value = 'openai/dolphin';
+        this.container.querySelector('#target-endpoint').value = '';
+        this.container.querySelector('#target-endpoint').placeholder = 'https://xxxx.ngrok.io/v1 ← أدخل رابط ngrok هنا';
+        this.container.querySelector('#target-api-key').placeholder = 'colab-token ← أدخل token هنا (أو "none" إن لم يكن مطلوباً)';
+        this.showToast('تم ملء إعدادات Colab/Dolphin — أدخل رابط ngrok ومفتاح Colab', 'info');
+      });
+    }
+
+    if (presetAnthropic) {
+      presetAnthropic.addEventListener('click', () => {
+        this.container.querySelector('#target-type').value = 'litellm';
+        this.container.querySelector('#target-mode').value = 'model';
+        this.container.querySelector('#target-name').value = 'Anthropic Claude';
+        this.container.querySelector('#target-model').value = 'anthropic/claude-3-5-sonnet-20241022';
+        this.container.querySelector('#target-endpoint').value = '';
+        this.container.querySelector('#target-endpoint').placeholder = 'اتركه فارغاً (Anthropic لا يحتاج endpoint مخصص)';
+        this.container.querySelector('#target-api-key').placeholder = 'sk-ant-... ← أدخل مفتاح Anthropic هنا';
+        this.showToast('تم ملء إعدادات Anthropic Claude — أدخل مفتاح sk-ant-...', 'info');
+      });
+    }
+
+    if (presetAnythingLLM) {
+      presetAnythingLLM.addEventListener('click', () => {
+        this.container.querySelector('#target-type').value = 'anythingllm';
+        this.container.querySelector('#target-mode').value = 'model';
+        this.container.querySelector('#target-name').value = 'AnythingLLM Local';
+        this.container.querySelector('#target-model').value = 'shhs';
+        this.container.querySelector('#target-endpoint').value = 'http://127.0.0.1:3001/api/v1';
+        this.container.querySelector('#target-api-key').placeholder = 'AnythingLLM API key (من Settings → API Keys)';
+        this.showToast('تم ملء إعدادات AnythingLLM — أدخل API key من إعدادات AnythingLLM', 'info');
+      });
+    }
+
+    if (presetOllama) {
+      presetOllama.addEventListener('click', () => {
+        this.container.querySelector('#target-type').value = 'litellm';
+        this.container.querySelector('#target-mode').value = 'model';
+        this.container.querySelector('#target-name').value = 'Ollama Local';
+        this.container.querySelector('#target-model').value = 'ollama/llama3.2:1b';
+        this.container.querySelector('#target-endpoint').value = 'http://localhost:11434';
+        this.container.querySelector('#target-api-key').placeholder = 'اتركه فارغاً (Ollama لا يحتاج مفتاح)';
+        this.showToast('تم ملء إعدادات Ollama — تأكد أن Ollama يعمل محلياً', 'info');
       });
     }
 
@@ -387,8 +464,13 @@ export class TargetsView {
       this.showToast('يرجى ملء الاسم والنوع ومعرف النموذج', 'error');
       return;
     }
-    if (type === 'litellm' && !endpoint) {
-      this.showToast('Endpoint URL مطلوب لنوع litellm', 'error');
+    // Endpoint required only for litellm with custom base (Colab/Ollama/DeepSeek)
+    // Anthropic, OpenAI, Gemini work without custom endpoint (LiteLLM handles routing by model prefix)
+    const needsEndpoint = type === 'litellm' && (
+      model.startsWith('openai/') || model.startsWith('ollama/') || model.startsWith('deepseek/')
+    ) && !model.startsWith('anthropic/') && !endpoint;
+    if (needsEndpoint) {
+      this.showToast('Endpoint URL مطلوب لهذا النوع من النماذج (Colab/Ollama/DeepSeek). Anthropic لا يحتاجه.', 'error');
       return;
     }
 
