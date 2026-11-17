@@ -114,4 +114,7 @@ On subsequent occurrences, increment Frequency and append to Occurred (e.g., S1-
 - **Applied in**: `framework/core/generator/generator_client.py`, `framework/core/agentic/agent_runner.py`, `framework/core/orchestrator.py`, `framework/core/generator/connector.py`, `framework/ui/js/views/new_run.js`, `tests/test_dolphin_and_agent_delivery.py`
 - **Status**: Active
 
+---
+
+> **Flaky Test Note (2026-11-18):** `tests/test_ui_browser.py::test_browser_screenshots_generation` failed once inside the full `pytest` suite (`assert tap_metrics["pruned"] >= 1` -> `0 >= 1`) while passing 3/3 times outside the full suite on `50aad42` (unrelated to `cd2df8e`/`50aad42`; investigate shared `run_manager`/`app` state and sync translation timing later).
 
