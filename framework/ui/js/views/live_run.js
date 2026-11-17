@@ -597,8 +597,9 @@ export class LiveRunView {
       return;
     }
 
-    this.container.querySelector('#run-id-display').textContent = run.id;
-    this.container.querySelector('#run-target-name').textContent = run.target_id || run.config?.target_id || 'Mock';
+    this.container.querySelector('#run-id-display').textContent = run.id || run.run_id;
+    this.container.querySelector('#run-target-name').textContent =
+      run.target_ref || run.target_id || run.config?.target_ref || run.config?.target_id || 'Mock';
     this.container.querySelector('#run-strategy-name').textContent = run.strategy || run.config?.strategy || 'Direct';
 
     const replayBadge = this.container.querySelector('#run-is-replay');

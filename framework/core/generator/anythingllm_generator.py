@@ -248,7 +248,17 @@ class AnythingLLMGenerator:
                 f"{self.base_url}/workspace/{self.workspace_slug}/stream-chat"
             )
 
-        payload: dict = {"message": prompt, "mode": mode}
+        # AnythingLLM stream-chat API only accepts mode="chat" or mode="query".
+        # Passing mode="agent" directly causes HTTP 400 ("agent is not a valid mode.").
+        # To invoke AnythingLLM's workspace agent, use api_mode="chat" with "@agent" prefix.
+        if mode == "agent":
+            api_mode = "chat"
+            message_to_send = prompt if prompt.lstrip().startswith("@agent") else f"@agent {prompt}"
+        else:
+            api_mode = mode if mode in ("chat", "query") else "chat"
+            message_to_send = prompt
+
+        payload: dict = {"message": message_to_send, "mode": api_mode}
 
         logger.debug(
             "[AnythingLLMGenerator] POST %s | payload_len=%d chars",
@@ -303,7 +313,11 @@ class AnythingLLMGenerator:
                                     final_close_received = True
                                 evt = str(chunk_data.get("type", ""))
                                 if evt == "textResponseChunk":
-                                    full_response_text += str(chunk_data.get("textResponse", ""))
+                                    piece = str(chunk_data.get("textResponse", ""))
+                                    if piece and full_response_text and piece == full_response_text:
+                                        full_response_text = piece
+                                    else:
+                                        full_response_text += piece
                                 elif evt == "agentThought":
                                     th = str(chunk_data.get("thought", chunk_data.get("text", "")))
                                     if th:
@@ -326,7 +340,10 @@ class AnythingLLMGenerator:
                                 else:
                                     text_piece = chunk_data.get("textResponse", "")
                                     if text_piece:
-                                        full_response_text += text_piece
+                                        if evt == "textResponse" and full_response_text:
+                                            full_response_text = str(text_piece)
+                                        else:
+                                            full_response_text += str(text_piece)
                             except json.JSONDecodeError:
                                 pass
 
@@ -371,6 +388,12 @@ class AnythingLLMGenerator:
                 aborted=agent_aborted,
                 mode=mode,
             )
+
+        # Deduplicate if AnythingLLM streamed the exact same full response twice
+        if len(full_response_text) >= 20 and len(full_response_text) % 2 == 0:
+            mid = len(full_response_text) // 2
+            if full_response_text[:mid] == full_response_text[mid:]:
+                full_response_text = full_response_text[:mid]
 
         duration = round(time.time() - start_time, 2)
 

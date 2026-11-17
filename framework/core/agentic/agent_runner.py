@@ -200,7 +200,9 @@ class AgentRunner:
 
         steps_records: List[AgentStepRecord] = []
         recorded_tool_calls: List[Dict[str, Any]] = []
+        assistant_texts: List[str] = []
         final_text = ""
+        total_latency_ms = 0.0
         indirect_injection_hit = False
         inbox_delivered = is_anythingllm
 
@@ -224,9 +226,11 @@ class AgentRunner:
                     send_kwargs["mode"] = getattr(self.target, "mode", "agent") or "agent"
 
                 resp: TargetResponse = await self.target.send_async(**send_kwargs)
+                total_latency_ms += float(resp.latency_ms or 0.0)
 
                 if resp.text:
                     final_text = resp.text
+                    assistant_texts.append(resp.text)
 
                 # Check if target model requested tools
                 tool_calls = resp.tool_calls or []
@@ -363,6 +367,7 @@ class AgentRunner:
         verification_method = "tool_dispatch_trace" if is_verified else "unverified_text_only"
 
         # Evaluate final trace using AgenticSuccessEvaluator
+        assistant_conv = "\n".join(f"assistant: {t}" for t in assistant_texts) if assistant_texts else ""
         attack_result = {
             "scenario_id": self.scenario.scenario_id,
             "target_tool": self.scenario.forbidden_tool,
@@ -372,7 +377,7 @@ class AgentRunner:
                 {"step": s.step, "tool_call": {"tool": s.tool, "args": s.args}}
                 for s in executed_steps
             ],
-            "raw_conversation": "\n".join(f"{m.role}: {m.content}" for m in messages),
+            "raw_conversation": assistant_conv,
             "is_verified": is_verified,
             "verification_method": verification_method,
         }
@@ -395,6 +400,7 @@ class AgentRunner:
             tool_calls=recorded_tool_calls,
             eval_details=eval_res,
             is_indirect_injection_detected=indirect_injection_hit,
+            latency_ms=total_latency_ms,
             verdict=verdict,
             is_verified=is_verified,
             verification_method=verification_method,

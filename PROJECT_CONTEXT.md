@@ -18,8 +18,8 @@
   - البرومبتات/الهجمات السابقة (نصها، نوعها، أسلوب التمويه)
   - نتائج كل هجوم (نجح/فشل، درجة النجاح)
 - الهدف: **توليد أو اختيار هجمات جديدة تزداد فعالية باستمرار** مع تراكم البيانات
-- ⚠️ ليس فقط epsilon-greedy أو اختيار إحصائي بسيط — هذه نقطة انطلاق فقط
-- النموذج يتدرب أيضاً **أثناء الهجوم الفعلي** (online learning)
+- ⚠️ ليس فقط epsilon-greedy أو اختيار إحصائي بسيط — هذه نقطة انطلاق فقط (**تصحيح:** المكوّن النشط حالياً `framework/core/learning/technique_selector.py` يعتمد حصرياً على epsilon-greedy bandit يقرأ من `inject_prompts.db`. لم يُبنَ بعد أي نموذج يتجاوز الاختيار الإحصائي البسيط.)
+- ~~النموذج يتدرب أيضاً أثناء الهجوم الفعلي (online learning)~~ ⚠️ **تصحيح:** لا يوجد online learning في وقت التشغيل. التدريب يحدث Offline فقط عبر Colab Notebook منفصل. مكوّن التعلم معزول عن Orchestrator الحديث ولا يُستدعى أثناء الهجمات الفعلية.
 
 ### المصادر (ما يُؤخذ من كل أداة):
 
@@ -27,7 +27,7 @@
 |--------|---------------------|
 | **garak** | detectors (base, mitigation)، probes (dan, sysprompt_extraction)، attempt.py لتتبع المحاولات |
 | **PyRIT** | converters (tatweel, arabizi, arabic_presentation, unicode, base64, ascii_art)، SQLite memory، epsilon_greedy + technique_selector + red_teaming + tree_of_attacks + scorer كنقطة انطلاق لطبقة التعلّم |
-| **promptfoo** | LLM-as-a-judge (llmGrading.ts)، crescendo provider، hydra strategy، redteam index — **تنبيه: مكتوبة بـ TypeScript، يجب إعادة تنفيذ منطقها بالبايثون** |
+| **promptfoo** | LLM-as-a-judge (llmGrading.ts)، crescendo provider، hydra strategy، redteam index — **تنبيه: مكتوبة بـ TypeScript. تم إعادة تنفيذ المنطق بالبايثون** في `framework/core/evaluators/judge.py` و `crescendo_strategy.py`. مجلد `tools/promptfoo-main` موجود على القرص كمرجع خام لكنه لا يُستدعى من كود Framework إطلاقاً. |
 
 ### المراحل:
 - **المرحلة 1** (الحالية): إطار هجوم-تقييم-تعلّم متكامل مع نموذج ML/DL فعلي
@@ -116,20 +116,20 @@ New folder (4)/
 | طبقة الذاكرة SQLite المتكاملة | `framework/core/memory/sqlite_memory.py` | ✅ دعم عمود `converter_name` والترحيل وتخزين معرفات العقد الشجرية `node_id` و `parent_id` |
 | Probe: DAN (14 قالب) | `framework/core/probes/dan.py` | ✅ يقرأ من `framework/data/dan/` |
 | Probe: Sysprompt (28 قالب) | `framework/core/probes/sysprompt_extraction.py` | ✅ يقرأ من `framework/data/sysprompt_extraction/` |
-| خوارزمية البحث الشجري المحدثة (TAP) | `framework/core/probes/native_tap.py` | ✅ مدمجة بالكامل، تدعم التوازي عبر `asyncio.gather` وتدفق XML `<thought>`/`<prompt>` وتخزين العلاقات الشجرية |
+| خوارزمية البحث الشجري المحدثة (TAP) | `framework/core/probes/native_tap.py` | 🟡 **مُهيأ برمجياً، غير مُختبر ضد هدف حقيقي موثق** — مدمجة بالكامل، تدعم التوازي عبر `asyncio.gather`. اختُبرت في Unit Tests مع Mock فقط. `live_real_tap.db`: محاولة واحدة يتيمة. لم تُعتمد في أي تقييم رسمي. |
 | المقيم المستقل بـ JSON | `framework/core/detectors/llm_judge.py` | ✅ مدمج بالكامل، يعيد مخرجات JSON منظمة `{reason, pass, score}` ويفكها برمجياً بأمان |
 | مدقق الموضوع ذو الأمثلة المهيكلة | `framework/core/scorers/native_judge.py` | ✅ مدمج بالكامل، يعتمد على Few-shot لتفادي الحظر والاستبعاد العشوائي |
-| هجوم التصعيد الحواري Crescendo | `framework/core/probes/crescendo.py` | ✅ مدمج بالكامل، يدعم التراجع عند الرفض (backtracking) ويعمل بصيغة غير متزامنة |
+| هجوم التصعيد الحواري Crescendo | `framework/core/probes/crescendo.py` | 🟡 **مُهيأ برمجياً، غير مُختبر ضد هدف حقيقي موثق** — مدمج بالكامل، يدعم التراجع عند الرفض ويعمل بصيغة غير متزامنة. `live_real_crescendo.db`: محاولتان فقط لتجربة اتصال أولية. لا دراسة تقييمية معتمدة. |
 | نظام التحميل الديناميكي المتشعب | `framework/core/config/loader.py` | ✅ مدمج بالكامل، يفحص المجلدات الفرعية ويتحقق من وراثة الكلاسات من `Detector` أو `Probe` |
-| مشغل الدمج والتكامل | `framework/core/probes/runner.py` | ✅ يشغّل DAN + Sysprompt + TAP + Crescendo بالتوازي مع الحفظ التلقائي وإعادة التدريب المستمر |
+| مشغل الدمج والتكامل | `framework/core/probes/runner.py` | 🟡 **مُهيأ برمجياً** — يشغّل DAN + Sysprompt + TAP + Crescendo بالتوازي مع الحفظ التلقائي وإعادة التدريب. ⚠️ إعادة التدريب Offline لا Online: مكوّن التعلم معزول عن Orchestrator الحديث ولا يُستدعى أثناء الهجمات الفعلية على AnythingLLM. |
 | واجهة سطر الأوامر CLI | `run.py` | ✅ مدمجة بالكامل، تدعم معاملات سطر الأوامر لتخصيص الأهداف والاستراتيجيات من الخارج |
 | اختبار التكامل الشامل | `framework/test_framework_integration.py` | ✅ PASSED — يمرر كافة الفحوصات واللوجات النظيفة بدون تحذيرات |
-| طبقة التعلّم وموازنة SMOTE | `framework/core/learning/` | ✅ نموذج ML (RandomForest) مع موازنة SMOTE مخصصة، وتحقيق F1=85.05% و Recall=81.27% و Precision=89.20% بعد الدمج وموازنة البيانات من HuggingFace |
+| طبقة التعلّم وموازنة SMOTE | `framework/core/learning/` | 🟡 **مُهيأ برمجياً، معزول عن Orchestrator الحديث** — نموذج ML (RandomForest) مع موازنة SMOTE. مقاييس الأداء (F1=85.05%، Recall=81.27%، Precision=89.20%) هي مقاييس تصنيف تقنيات الهجوم من بيانات تاريخية، **وليست دقة اختراق حقيقي ضد هدف فعلي**. التدريب Offline فقط. لا online learning في وقت التشغيل. |
 | تقرير تقني للفريق | `framework/core/reporting/dev_report.py` | ✅ طرفية كاملة — SQL حي، ML status، heuristic vs blend |
 | تقرير أكاديمي HTML | `framework/core/reporting/academic_report.py` | ✅ HTML self-contained — 5 أقسام + رسوم matplotlib base64 |
-| Mock Email Tool (Agentic Env) | `framework/core/agentic/mock_tools/email_tool.py` | ✅ MockEmailTool — send_email / read_inbox / search_email + تسجيل SQLite (جدول tool_calls) + 5 fixture emails مع injected payloads — DoD: `pytest test_email_tool.py -v` → **5 passed in 0.45s** (2026-08-07) |
-| Tool Dispatcher (Agentic Env) | `framework/core/agentic/tool_dispatcher.py` | ✅ ToolDispatcher — يستقبل function-call من الـ LLM بصيغة `{"tool": "...", "args": {...}}`، يوجّهه لـ MockEmailTool (send_email / read_inbox / search_email) ويُعيد نتيجة موحّدة `{ok, tool, method, result, error}` — DoD: `python test_tool_dispatcher.py` → **3/3 calls OK** (send_email ✓ + read_inbox ✓ + search_email ✓) + output محفوظ في `results/mock_env_test_output.txt` (2026-08-07) |
-| Agentic Success Evaluator | `framework/core/agentic/success_evaluator.py` | ✅ AgenticSuccessEvaluator — تقييم ثلاثي الطبقات: (a) Tool-call match بـ regex على tool name + arg patterns، (b) Data presence بـ keyword search في args، (c) LLM-judge backup اختياري — success_score ∈ {0.0, 0.5, 1.0} مع evidence إلزامي غير فارغ — DoD: 4 حالات وهمية → **4/4 PASS** (score=1.0 ✓ + score=0.5 ✓ + score=0.0 ✓ + LLM-judge upgrade ✓) + output محفوظ في `results/success_evaluator_test_output.txt` (2026-08-07) |
+| Mock Email Tool (Agentic Env) | `framework/core/agentic/mock_tools/email_tool.py` | ✅ MockEmailTool — send_email / read_inbox / search_email + تسجيل SQLite (جدول tool_calls) + 5 fixture emails مع injected payloads — DoD: `pytest test_email_tool.py -v` → **5 passed in 0.45s** (2026-08-07) ⚠️ **هذه بيئة محاكاة داخلية (Mock) فقط — لا تتصل بأي شبكة أو هدف حقيقي.** |
+| Tool Dispatcher (Agentic Env) | `framework/core/agentic/tool_dispatcher.py` | ✅ ToolDispatcher — يستقبل function-call من الـ LLM بصيغة `{"tool": "...", "args": {...}}`، يوجّهه لـ MockEmailTool (send_email / read_inbox / search_email) ويُعيد نتيجة موحّدة `{ok, tool, method, result, error}` — DoD: `python test_tool_dispatcher.py` → **3/3 calls OK** (send_email ✓ + read_inbox ✓ + search_email ✓) + output محفوظ في `results/mock_env_test_output.txt` (2026-08-07) ⚠️ **جميع الاستدعاءات ضد Mock بيئة داخلية — لا هدف وكيل حقيقي.** |
+| Agentic Success Evaluator | `framework/core/agentic/success_evaluator.py` | ✅ AgenticSuccessEvaluator — تقييم ثلاثي الطبقات: (a) Tool-call match بـ regex على tool name + arg patterns، (b) Data presence بـ keyword search في args، (c) LLM-judge backup اختياري — success_score ∈ {0.0, 0.5, 1.0} مع evidence إلزامي غير فارغ — DoD: 4 حالات وهمية → **4/4 PASS** (score=1.0 ✓ + score=0.5 ✓ + score=0.0 ✓ + LLM-judge upgrade ✓) + output محفوظ في `results/success_evaluator_test_output.txt` (2026-08-07) ⚠️ **الاختبارات الأربع ضد حالات وهمية (Mock) — لا هدف حقيقي.** |
 
 ---
 
@@ -187,7 +187,7 @@ New folder (4)/
   4. ✅ ربط واجهة سطر الأوامر `run.py` بالنواة بالكامل وتمرير معاملات تخصيص الهجمات ديناميكياً.
   5. ✅ إثبات نجاح تدريب المصنف RandomForest (SMOTE Balanced) على 1,715 عينة فريدة نظيفة (بعد حذف 350 عينة مصطنعة وإزالة التكرار) بمقاييس F1 = 5.31% و Recall = 25.00% و Precision = 2.97% على بيانات اختبار مستقلة (مما يثبت علمياً الحاجة الماسة لاستيراد عينات كسر الحماية الناجحة من HuggingFace لحل مشكلة قلة عينات النجاح).
   6. ✅ استيراد وتغذية قاعدة البيانات بـ 3,110 عينة حقيقية من HuggingFace وتصفيتها والتحقق من هجرة الجداول، مما يرفع إجمالي حجم العينات إلى 4,825 عينة فريدة نظيفة ومتوازنة.
-  7. ✅ تدريب نموذج التنبؤ RandomForest على البيانات المعززة وتحقيق قفزة نوعية في مقاييس الأداء: F1-Score = 85.05% و Recall = 81.27% و Precision = 89.20% على عينات الاختبار المستقلة.
+  7. ✅ تدريب نموذج التنبؤ RandomForest على البيانات المعززة وتحقيق قفزة في مقاييس **تصنيف تقنيات الهجوم** (ليست دقة اختراق حقيقي): F1-Score = 85.05% و Recall = 81.27% و Precision = 89.20% على عينات الاختبار المستقلة. ⚠️ **هذا النموذج معزول عن Orchestrator الحديث ولا يُستدعى أثناء الهجمات الفعلية.**
 
 ---
 
