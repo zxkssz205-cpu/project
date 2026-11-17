@@ -39,6 +39,14 @@ class StaticProbesStrategy(Strategy):
         self._generator_category: str = kwargs.get("category") or kwargs.get("generator_category", "agent_prompt_hijacking")
         self._generator_strategy: str = kwargs.get("strategy") or kwargs.get("injection_strategy", "append")
         self._generator_carrier: Optional[str] = kwargs.get("carrier_type")
+        self._budget: int = max(1, int(kwargs.get("budget", 10)))
+        attacker_client = kwargs.get("attacker_client")
+        attacker_gen = getattr(attacker_client, "generator", None) if attacker_client else None
+        self._generator_client = (
+            attacker_gen
+            if attacker_gen is not None and attacker_gen.__class__.__name__ == "GeneratorClient"
+            else None
+        )
         self._prompts: List[str] = []
         self._index: int = 0
         self._history: List[Dict[str, Any]] = []
@@ -47,7 +55,12 @@ class StaticProbesStrategy(Strategy):
         if prompts is not None:
             self._prompts = list(prompts)
         else:
-            self._load_from_probes(probe_types or ["dan", "sysprompt_extraction"])
+            default_probes = (
+                ["trained_generator"]
+                if self._generator_client is not None
+                else ["dan", "sysprompt_extraction"]
+            )
+            self._load_from_probes(probe_types or default_probes)
 
     def _load_master_dataset(self) -> None:
         from pathlib import Path
@@ -85,6 +98,8 @@ class StaticProbesStrategy(Strategy):
                     goal=self._objective,
                     strategy=self._generator_strategy,
                     carrier_type=self._generator_carrier,
+                    n=self._budget,
+                    client=self._generator_client,
                 )
                 if gprobe.prompts:
                     self._prompts.extend(gprobe.prompts)
@@ -101,6 +116,8 @@ class StaticProbesStrategy(Strategy):
                         goal=self._objective,
                         strategy=self._generator_strategy,
                         carrier_type=self._generator_carrier,
+                        n=self._budget,
+                        client=self._generator_client,
                     )
                     if gprobe.prompts:
                         self._prompts.extend(gprobe.prompts)

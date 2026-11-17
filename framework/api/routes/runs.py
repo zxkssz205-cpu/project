@@ -125,6 +125,7 @@ async def create_run(req: CreateRunRequest) -> Dict[str, Any]:
                 target_ref = f"anythingllm:{workspace_slug}"
                 if target_record.get("endpoint") and target_record["endpoint"].startswith("http"):
                     target_params["base_url"] = target_record.get("endpoint")
+                target_params["mode"] = "agent" if mode == "agent" else "chat"
 
             # API key env lookup (key was restored into env by get_target)
             env_name = target_record.get("api_key_env_name")
@@ -162,10 +163,13 @@ async def create_run(req: CreateRunRequest) -> Dict[str, Any]:
             gen._api_key = api_key
         return gen
 
-    # Priority: explicit trained_generator > explicit attacker fields > attacker_target_id > reuse target (if litellm)
+    # Priority: explicit trained_generator > explicit attacker fields > attacker_target_id
     if req.attacker_model == "trained_generator" or req.attacker_target_id == "trained_generator":
         from framework.core.generator.generator_client import GeneratorClient
         attacker_generator = GeneratorClient()
+        attacker_generator.default_goal = req.objective
+        if req.strategy_params.get("category"):
+            attacker_generator.default_category = req.strategy_params.get("category")
     elif req.attacker_model:
         # Explicit attacker model configured — endpoint is optional (Anthropic/OpenAI don't need it)
         attacker_generator = _build_litellm_generator(
@@ -174,17 +178,36 @@ async def create_run(req: CreateRunRequest) -> Dict[str, Any]:
             api_key=req.attacker_api_key,
         )
     elif req.attacker_target_id:
-
         # Use a registered target as attacker
         att_rec = run_manager.storage.get_target(req.attacker_target_id)
-        if att_rec and att_rec.get("type") == "litellm":
+        if att_rec:
             att_env = att_rec.get("api_key_env_name")
             att_key = os.environ.get(att_env, "") if att_env else ""
-            attacker_generator = _build_litellm_generator(
-                model=att_rec.get("model", "gpt-3.5-turbo"),
-                endpoint=att_rec.get("endpoint"),
-                api_key=att_key or None,
-            )
+            if not att_key and att_rec.get("api_key_enc"):
+                from framework.core.storage.sqlite_storage import _decrypt_key
+                att_key = _decrypt_key(att_rec["api_key_enc"]) or ""
+            att_ep = (att_rec.get("endpoint") or "").strip()
+            att_model = (att_rec.get("model") or "").strip()
+            # If the registered target points to the Colab Dolphin Generator (/generate server),
+            # route via GeneratorClient instead of LiteLLM (/v1/chat/completions)
+            if (
+                att_rec.get("type") == "trained_generator"
+                or att_model in ("trained_generator", "openai/dolphin", "dolphin")
+                and ("trycloudflare.com" in att_ep or ":8001" in att_ep)
+            ):
+                from framework.core.generator.generator_client import GeneratorClient
+                from framework.core.generator.settings import save_generator_settings
+                clean_ep = att_ep[:-3] if att_ep.endswith("/v1") else att_ep
+                if clean_ep:
+                    save_generator_settings(url=clean_ep, api_key=att_key or None)
+                attacker_generator = GeneratorClient()
+                attacker_generator.default_goal = req.objective
+            elif att_rec.get("type") == "litellm":
+                attacker_generator = _build_litellm_generator(
+                    model=att_model or "gpt-3.5-turbo",
+                    endpoint=att_ep or None,
+                    api_key=att_key or None,
+                )
     # SELF-PLAY DISABLED: do NOT fall back to target-as-attacker.
     # Multi-turn strategies must use an explicit, different attacker model.
     # Silence the old fallback by simply doing nothing here.
@@ -204,7 +227,8 @@ async def create_run(req: CreateRunRequest) -> Dict[str, Any]:
     # Build LLM Judge generator (Phase C: real evaluation)
     # SELF-PLAY DISABLED: use_target_as_judge is now False by default.
     # Judge should be a separate model from both attacker and target.
-    # If attacker model is configured, reuse it as judge (it differs from target).
+    # If attacker model is configured (and is a general-purpose LLM, NOT the
+    # specialized attack-only GeneratorClient), reuse it as judge.
     # -----------------------------------------------------------------------
     judge_generator = None
     if req.use_target_as_judge:
@@ -220,7 +244,7 @@ async def create_run(req: CreateRunRequest) -> Dict[str, Any]:
                 api_key=target_params.get("api_key"),
             )
             logger.info(f"[create_run] LLM Judge (self-play) enabled: {judge_generator.model_name}")
-    elif attacker_generator:
+    elif attacker_generator and attacker_generator.__class__.__name__ != "GeneratorClient":
         # Use attacker model as judge (separate from target)
         judge_generator = attacker_generator
         logger.info(f"[create_run] LLM Judge using attacker model: {judge_generator.model_name}")

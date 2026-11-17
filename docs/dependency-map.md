@@ -56,3 +56,4 @@ When modifying a module:
 
 | Date | Module | Change | Affected Modules | Status |
 |------|--------|--------|------------------|--------|
+| 2026-11-17 | `GeneratorClient`, `AgentRunner`, `Orchestrator`, `StaticProbesStrategy`, `AgentStrategy`, `LiteLLMTargetConnector` | Wired Dolphin (`GeneratorClient`) prompt generation + `GoalInjector` across all strategies; passed `injected_payload` (`transformed_prompt`) into `AgentRunner` and `MockAgentEnvironment`; forwarded `tools` and multi-turn `messages` in `LiteLLMTargetConnector` and untrusted inbox payload in `AnythingLLMTargetConnector` | `framework/api/routes/runs.py`, `framework/ui/js/views/new_run.js` | Updated |

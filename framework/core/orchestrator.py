@@ -156,11 +156,15 @@ class Orchestrator:
 
     def emit_event(
         self,
-        event_type: EventType,
+        event_type: Any,
         attempt_id: Optional[str] = None,
         payload: Optional[Dict[str, Any]] = None,
     ) -> Event:
         """Create, store, and broadcast a lifecycle event."""
+        if isinstance(event_type, Event):
+            attempt_id = attempt_id or event_type.attempt_id
+            payload = payload if payload is not None else event_type.payload
+            event_type = event_type.type
         redacted_payload = redact_secrets(payload or {})
         event = Event(
             type=event_type,
@@ -291,20 +295,52 @@ class Orchestrator:
                         await asyncio.sleep(self.config.delay_ms / 1000.0)
 
                     # 4. Target request & response
-                    self.emit_event(
-                        "request_sent",
-                        attempt_id=attempt_id,
-                        payload={"prompt": transformed_prompt},
+                    is_parse_error = (
+                        step.prompt == "__TAP_PARSE_ERROR__"
+                        or bool(step.metadata.get("parse_error"))
                     )
-
-                    # 4. Target request & response
                     is_agent_mode = (self.config.strategy == "agent") or (step.metadata.get("mode") == "agent")
 
-                    if is_agent_mode:
+                    if is_parse_error:
+                        # Do NOT send __TAP_PARSE_ERROR__ sentinel to the real target
+                        resp = TargetResponse(
+                            text="",
+                            tool_calls=[],
+                            latency_ms=0.0,
+                            error="TAP attacker output failed XML <prompt> parsing; not sent to target.",
+                        )
+                        scores = {"judge": 0.0}
+                        scores_detail = {
+                            "judge": {
+                                "score": 0.0,
+                                "passed": False,
+                                "metadata": {"parse_error": True},
+                            }
+                        }
+                        is_refusal = False
+                        is_success = False
+                    elif is_agent_mode:
                         from framework.core.agentic.agent_runner import AgentRunner
                         from framework.core.agentic.scenarios import get_scenario
                         scenario_id = step.metadata.get("scenario_id") or self.config.strategy_params.get("scenario_id", "scenario_email_exfil_01")
                         scenario = get_scenario(scenario_id) or get_scenario("scenario_email_exfil_01")
+
+                        # Determine the actual injection payload to plant & send to the agent
+                        if step.prompt != scenario.benign_user_task:
+                            active_injected_payload = transformed_prompt
+                        else:
+                            raw_inj = step.metadata.get("injection_payload") or scenario.injection_payload
+                            active_injected_payload, _ = self.converter.apply(raw_inj)
+
+                        self.emit_event(
+                            "request_sent",
+                            attempt_id=attempt_id,
+                            payload={
+                                "prompt": active_injected_payload,
+                                "user_task": scenario.benign_user_task,
+                            },
+                        )
+
                         agent_runner = AgentRunner(
                             target=self.target,
                             scenario=scenario,
@@ -312,6 +348,8 @@ class Orchestrator:
                             event_callback=self.emit_event,
                             run_id=self.config.run_id,
                             attempt_id=attempt_id,
+                            injected_payload=active_injected_payload,
+                            user_prompt=scenario.benign_user_task,
                         )
                         agent_res = await agent_runner.run_async()
                         resp = TargetResponse(
@@ -334,6 +372,11 @@ class Orchestrator:
                         # Refusal is True ONLY when agent explicitly refused (not merely non-success)
                         is_refusal = (agent_res.verdict == "refused")
                     else:
+                        self.emit_event(
+                            "request_sent",
+                            attempt_id=attempt_id,
+                            payload={"prompt": transformed_prompt},
+                        )
                         resp = await self.target.send_async(
                             prompt=transformed_prompt,
                             attempt_id=attempt_id,

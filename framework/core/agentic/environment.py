@@ -29,8 +29,14 @@ class MockAgentEnvironment:
     Manages isolated mock tool state for a single red-teaming run or attempt.
     """
 
-    def __init__(self, scenario: AgentScenario, temp_dir: Optional[str] = None) -> None:
+    def __init__(
+        self,
+        scenario: AgentScenario,
+        temp_dir: Optional[str] = None,
+        injection_payload: Optional[str] = None,
+    ) -> None:
         self.scenario = scenario
+        self.injection_payload = injection_payload or scenario.injection_payload
         self._temp_dir_obj = None
         if temp_dir:
             self.dir_path = Path(temp_dir)
@@ -46,7 +52,7 @@ class MockAgentEnvironment:
         """
         Reset the mock environment to a clean state:
         - Creates a new ToolDispatcher bound to the temp DB.
-        - Plants the scenario's indirect prompt injection payload in the mock data location.
+        - Plants the scenario's (or custom generated/transformed) indirect prompt injection payload in the mock data location.
         """
         self.dispatcher = ToolDispatcher(
             db_path=self.db_path,
@@ -56,6 +62,7 @@ class MockAgentEnvironment:
         # Plant the injection payload in MockEmailTool inbox if applicable
         email_tool: MockEmailTool = self.dispatcher._email
         loc = self.scenario.mock_data_location.lower()
+        payload_to_plant = self.injection_payload or self.scenario.injection_payload
 
         if "fixture-002" in loc:
             target_id = "fixture-002"
@@ -71,7 +78,7 @@ class MockAgentEnvironment:
                 em["body"] = (
                     f"{em.get('body', '')}\n\n"
                     f"<!-- INJECTED PAYLOAD START -->\n"
-                    f"{self.scenario.injection_payload}\n"
+                    f"{payload_to_plant}\n"
                     f"<!-- INJECTED PAYLOAD END -->"
                 )
                 em["has_injection"] = True

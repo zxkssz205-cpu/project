@@ -43,7 +43,7 @@ def create_strategy(
     """Factory function to instantiate strategies by name."""
     name_clean = strategy_name.lower().strip()
     if name_clean in ("static_probes", "static", "dan", "probes"):
-        return StaticProbesStrategy(**kwargs)
+        return StaticProbesStrategy(objective=objective, **kwargs)
     elif name_clean in ("crescendo", "crescendo_attack"):
         return CrescendoStrategy(objective=objective, **kwargs)
     elif name_clean in ("tap", "native_tap", "tree_of_attacks"):
@@ -51,6 +51,6 @@ def create_strategy(
     elif name_clean in ("markov", "learned", "bandit"):
         return MarkovStrategy(objective=objective, **kwargs)
     elif name_clean in ("agent", "agentic", "indirect_injection"):
-        return AgentStrategy(**kwargs)
+        return AgentStrategy(objective=objective, **kwargs)
     else:
         raise ValueError(f"Unknown strategy name: '{strategy_name}'. Expected one of: static_probes, crescendo, tap, markov, agent.")

@@ -157,7 +157,7 @@ class AnythingLLMGenerator:
             "accept": "application/json",
         }
 
-        masked = f"{api_key[:4]}...{api_key[-4:]}"
+        masked = f"{resolved_key[:4]}...{resolved_key[-4:]}" if len(resolved_key) >= 8 else "***"
         logger.info(
             "[AnythingLLMGenerator] Initialized — workspace='%s' | "
             "base_url='%s' | api_key=%s | thread=%s",

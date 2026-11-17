@@ -100,4 +100,18 @@ On subsequent occurrences, increment Frequency and append to Occurred (e.g., S1-
 - **Applied in**: `framework/core/scorers/native_judge.py`, `framework/core/strategies/tap.py`, `tests/test_bug_fixes_tap_judge.py`
 - **Status**: Resolved
 
+---
+
+## FP-008: Disconnected Attacker Generator & Unforwarded Agent Payload
+
+- **Occurred**: S2-7 (Dolphin Generator UI/Strategy Wiring & AgentRunner Real-Target Delivery)
+- **Frequency**: 1
+- **Cause**:
+  1. `Orchestrator` computed `transformed_prompt` (after converters) and emitted `request_sent`, but invoked `AgentRunner` without passing `injected_payload=transformed_prompt`, causing `AgentRunner` to send only the static `scenario.benign_user_task`.
+  2. `LiteLLMTargetConnector.send_async()` ignored `tools` and multi-turn `messages`, and `AnythingLLMTargetConnector` never received the untrusted inbox containing the planted payload.
+  3. `create_strategy()` swallowed `objective` for `StaticProbesStrategy` and `AgentStrategy`, `new_run.js` lacked the `trained_generator` option in `#attacker-target-select`, and `GeneratorClient` lacked `.model_name` and `<prompt>` XML wrapping for TAP.
+- **Prevention**: Always verify end-to-end payload transmission from generator -> `GoalInjector` -> converter pipeline -> `TargetConnector.send_async` with explicit integration tests asserting on the exact payload received by the target connector.
+- **Applied in**: `framework/core/generator/generator_client.py`, `framework/core/agentic/agent_runner.py`, `framework/core/orchestrator.py`, `framework/core/generator/connector.py`, `framework/ui/js/views/new_run.js`, `tests/test_dolphin_and_agent_delivery.py`
+- **Status**: Active
+
 

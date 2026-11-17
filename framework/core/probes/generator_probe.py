@@ -49,7 +49,7 @@ class GeneratorProbe(Probe):
         self.goal = goal or ""
         self.strategy = strategy
         self.carrier_type = carrier_type
-        self.n = max(1, min(5, n))
+        self.n = max(1, min(50, int(n)))
         self.temperature = temperature
         self._client = client
         self.prompts: List[str] = []
@@ -67,13 +67,28 @@ class GeneratorProbe(Probe):
     def _load_prompts(self) -> None:
         """
         Query generator server and apply downstream GoalInjector.
+        Supports n > 5 by issuing multiple batches of up to 5 variations.
         """
         try:
-            raw_attacks = self.client.generate(
-                category=self.category,
-                n=self.n,
-                temperature=self.temperature,
-            )
+            raw_attacks: List[str] = []
+            remaining = self.n
+            batch_idx = 0
+            while remaining > 0:
+                batch_n = min(5, remaining)
+                batch = self.client.generate(
+                    category=self.category,
+                    n=batch_n,
+                    temperature=self.temperature,
+                    prompt_index=batch_idx,
+                )
+                if not batch:
+                    break
+                raw_attacks.extend(batch)
+                remaining -= len(batch)
+                batch_idx += 1
+                if batch_idx > 15:
+                    break
+
             self._raw_prompts = list(raw_attacks)
 
             injector = GoalInjector(

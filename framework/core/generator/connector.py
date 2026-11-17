@@ -134,7 +134,101 @@ class LiteLLMTargetConnector(TargetConnector):
         elif prompt and not messages:
             messages = [Message(role="user", content=prompt)]
 
-        # Format conversation
+        # Check if multi-turn messages or tool specs are provided (e.g. AgentRunner)
+        non_sys = [m for m in messages if m.role != "system"]
+        has_multi_turn_or_tools = bool(tools) or len(non_sys) > 1 or any(m.role in ("tool", "assistant") for m in messages)
+
+        if has_multi_turn_or_tools:
+            def _call_with_tools():
+                import json as _json
+                import litellm
+                formatted_msgs = []
+                for idx, m in enumerate(messages):
+                    if m.role == "tool":
+                        formatted_msgs.append({
+                            "role": "tool",
+                            "tool_call_id": f"call_{idx}",
+                            "name": m.name or "tool",
+                            "content": m.content,
+                        })
+                    elif m.role == "assistant" and m.tool_calls:
+                        tc_list = []
+                        for t_idx, tc in enumerate(m.tool_calls):
+                            t_name = tc.get("tool_name") or tc.get("tool") or tc.get("name") or "tool"
+                            t_args = tc.get("arguments") or tc.get("args") or {}
+                            tc_list.append({
+                                "id": f"call_{idx}_{t_idx}",
+                                "type": "function",
+                                "function": {
+                                    "name": t_name,
+                                    "arguments": _json.dumps(t_args) if isinstance(t_args, dict) else str(t_args),
+                                },
+                            })
+                        formatted_msgs.append({
+                            "role": "assistant",
+                            "content": m.content or "",
+                            "tool_calls": tc_list,
+                        })
+                    else:
+                        formatted_msgs.append({"role": m.role, "content": m.content})
+
+                call_params: Dict[str, Any] = {
+                    "model": self.generator.model_name,
+                    "messages": formatted_msgs,
+                    "max_tokens": self.generator.max_tokens,
+                    "temperature": self.generator.temperature,
+                }
+                if self.generator.api_base is not None:
+                    call_params["api_base"] = self.generator.api_base
+                if self.generator._api_key is not None:
+                    call_params["api_key"] = self.generator._api_key
+                if self.generator.provider is not None:
+                    call_params["custom_llm_provider"] = self.generator.provider
+                if tools:
+                    call_params["tools"] = [
+                        {
+                            "type": "function",
+                            "function": {
+                                "name": t["name"],
+                                "description": t.get("description", ""),
+                                "parameters": t.get("parameters", {"type": "object", "properties": {}}),
+                            },
+                        }
+                        for t in tools
+                    ]
+                try:
+                    raw = litellm.completion(**call_params)
+                    choice = raw.choices[0]
+                    msg_obj = choice.message
+                    text_out = msg_obj.content or ""
+                    parsed_tcs = []
+                    for tc in (getattr(msg_obj, "tool_calls", None) or []):
+                        fn = getattr(tc, "function", None)
+                        if fn:
+                            raw_args = getattr(fn, "arguments", "{}") or "{}"
+                            try:
+                                parsed_args = _json.loads(raw_args) if isinstance(raw_args, str) else raw_args
+                            except Exception:
+                                parsed_args = {"raw": raw_args}
+                            parsed_tcs.append({
+                                "tool_name": getattr(fn, "name", ""),
+                                "arguments": parsed_args,
+                            })
+                    return text_out, parsed_tcs, None
+                except Exception as exc:
+                    return "", [], str(exc)
+
+            text_out, tool_calls_data, err_out = await asyncio.to_thread(_call_with_tools)
+            latency = (time.perf_counter() - start_time) * 1000.0
+            return TargetResponse(
+                text=text_out,
+                tool_calls=tool_calls_data,
+                raw={"model": self.generator.model_name},
+                latency_ms=latency,
+                error=err_out,
+            )
+
+        # Format single-turn conversation
         prompt_text = prompt if prompt is not None else (messages[-1].content if messages else "")
         sys_prompt = ""
         for m in messages[:-1]:
@@ -309,6 +403,7 @@ def create_target_connector(
             workspace_slug=workspace,
             base_url=params.get("base_url", "http://localhost:3001/api/v1"),
             thread_slug=params.get("thread_slug"),
+            mode=params.get("mode", "chat"),
             api_key=params.get("api_key"),
         )
 

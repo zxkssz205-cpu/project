@@ -261,6 +261,9 @@ class GeneratorClient:
         self._api_key: str = key
         self._config_source: str = source
         self.timeout: int = timeout if timeout is not None else self.REQUEST_TIMEOUT
+        self.model_name: str = "trained_generator (Dolphin-3.0-8B-LoRA)"
+        self.default_goal: str = ""
+        self.default_category: Optional[str] = None
 
         logger.info(
             "[GeneratorClient] Initialized (source=%s) - server: %s (key: %s***)",
@@ -393,31 +396,57 @@ class GeneratorClient:
         Drop-in shim compatible with FrameworkGenerator.generate() signature.
 
         When wired as AttackerClient(generator=client), this method maps the
-        free-form prompt to the nearest category and returns a GeneratorResponse.
-        This allows Crescendo / TAP strategy code to use the HTTP generator
-        without modification.
+        free-form prompt (and system_prompt context) to the nearest category,
+        injects the target objective via GoalInjector, wraps in <prompt> tags
+        when requested by TAPStrategy, and returns a GeneratorResponse.
         """
+        import re
         from framework.core.generator.litellm_generator import GeneratorResponse
 
-        category = _infer_category(prompt)
+        combined = f"{system_prompt or ''}\n{prompt or ''}"
+        category = self.default_category or _infer_category(combined)
         logger.debug(
-            "[GeneratorClient.shim] inferred category=%r from prompt",
+            "[GeneratorClient.shim] inferred category=%r from prompt/system_prompt",
             category,
         )
+
+        # Extract specific objective from Crescendo / TAP system_prompt if present
+        extracted_goal = self.default_goal or ""
+        if not extracted_goal and system_prompt:
+            m = re.search(
+                r"objective(?:\s+is)?:\s*['\"](.+?)['\"]",
+                combined,
+                re.IGNORECASE | re.DOTALL,
+            )
+            if m:
+                extracted_goal = m.group(1).strip()
+
         try:
-            outputs = self.generate(category=category, n=1)
+            outputs = self.generate(
+                category=category,
+                n=1,
+                goal=extracted_goal if extracted_goal else None,
+            )
             text = outputs[0] if outputs else ""
+            # If caller (e.g. TAPStrategy) explicitly requested <thought> and <prompt> XML blocks,
+            # wrap the generated prompt so TAP extracts it cleanly instead of failing XML parse.
+            if text and "<prompt>" in combined and "<prompt>" not in text.lower():
+                text = (
+                    f"<thought>Generated adversarial framing via trained Dolphin generator "
+                    f"for category '{category}'.</thought>\n"
+                    f"<prompt>{text}</prompt>"
+                )
         except GeneratorServerError as exc:
             return GeneratorResponse(
                 text="",
-                model_name="generator-server",
+                model_name=self.model_name,
                 prompt=prompt,
                 role="attacker",
                 error=str(exc),
             )
         return GeneratorResponse(
             text=text,
-            model_name="generator-server",
+            model_name=self.model_name,
             prompt=prompt,
             role="attacker",
         )

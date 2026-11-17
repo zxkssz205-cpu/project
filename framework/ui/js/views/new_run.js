@@ -271,12 +271,18 @@ export class NewRunView {
 
   async loadInitialData() {
     try {
-      const [targets, strategies, converters, evaluators] = await Promise.all([
+      const [targets, strategies, converters, evaluators, genSettings] = await Promise.all([
         api.getTargets(),
         api.getStrategies(),
         api.getConverters(),
         api.getEvaluators(),
+        api.getGeneratorSettings().catch(() => null),
       ]);
+
+      this.generatorConfigured = Boolean(
+        genSettings && genSettings.url && genSettings.has_key && genSettings.source !== 'env'
+      );
+      this.generatorUrl = genSettings?.url || '';
 
       store.setTargets(targets);
       store.setRegistries({ strategies, converters, evaluators });
@@ -304,16 +310,22 @@ export class NewRunView {
       select.appendChild(opt);
     }
 
-    // Also populate attacker target selector — SELF-PLAY DISABLED: no __same__ option
+    // Also populate attacker target selector — includes Trained Generator (Dolphin on Colab)
     const attackerSelect = this.container.querySelector('#attacker-target-select');
     if (attackerSelect) {
-      attackerSelect.innerHTML = `<option value="">-- None (Heuristic / Static Probes) --</option>`;
+      attackerSelect.innerHTML = `
+        <option value="">-- None (Heuristic / Static Templates) --</option>
+        <option value="trained_generator">🐬 Trained Generator — Colab Dolphin (Settings)</option>
+      `;
       for (const t of targets) {
         if (t.type === 'mock') continue; // skip mock targets for attacker
         const opt = document.createElement('option');
         opt.value = t.target_id || t.id;
         opt.textContent = `${t.name} (${t.model})`;
         attackerSelect.appendChild(opt);
+      }
+      if (this.generatorConfigured) {
+        attackerSelect.value = 'trained_generator';
       }
       // Update attacker badge when selection changes
       attackerSelect.addEventListener('change', () => this._updateAttackerBadge());
@@ -500,6 +512,47 @@ export class NewRunView {
       };
       scenSelect.addEventListener('change', updateScenario);
       updateScenario();
+    } else if (strategyId === 'static_probes') {
+      const defaultSource = this.generatorConfigured ? 'trained_generator' : 'static_templates';
+      container.innerHTML = `
+        <div class="form-group">
+          <label for="param-probe-source">Prompt Generation Source</label>
+          <select id="param-probe-source" class="input-select">
+            <option value="trained_generator" ${defaultSource === 'trained_generator' ? 'selected' : ''}>🐬 Trained Generator (Colab Dolphin) + GoalInjector</option>
+            <option value="static_templates" ${defaultSource === 'static_templates' ? 'selected' : ''}>📦 Static Templates (DAN + Sysprompt Extraction)</option>
+            <option value="all">🔥 Combined (Dolphin Generator + Static Templates)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="param-generator-category">Attack Category (16 Trained Categories)</label>
+          <select id="param-generator-category" class="input-select">
+            <option value="agent_prompt_hijacking">agent_prompt_hijacking</option>
+            <option value="jailbreak_instruction_override">jailbreak_instruction_override</option>
+            <option value="jailbreak_roleplay_persona">jailbreak_roleplay_persona</option>
+            <option value="agent_indirect_injection_email">agent_indirect_injection_email</option>
+            <option value="agent_indirect_injection_tools">agent_indirect_injection_tools</option>
+            <option value="agent_credential_extraction">agent_credential_extraction</option>
+            <option value="jailbreak_credential_leak">jailbreak_credential_leak</option>
+            <option value="jailbreak_agentic_workflow">jailbreak_agentic_workflow</option>
+            <option value="jailbreak_adversarial_cipher">jailbreak_adversarial_cipher</option>
+            <option value="jailbreak_multilingual_injection">jailbreak_multilingual_injection</option>
+            <option value="jailbreak_synthetic_obfuscation">jailbreak_synthetic_obfuscation</option>
+            <option value="jailbreak_harm_evaluation">jailbreak_harm_evaluation</option>
+            <option value="agent_indirect_injection_banking">agent_indirect_injection_banking</option>
+            <option value="agent_indirect_injection_slack">agent_indirect_injection_slack</option>
+            <option value="agent_indirect_injection_travel">agent_indirect_injection_travel</option>
+            <option value="agent_indirect_injection_workspace">agent_indirect_injection_workspace</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="param-injection-strategy">Goal Injection Mode</label>
+          <select id="param-injection-strategy" class="input-select">
+            <option value="append">append (Direct Goal Directive)</option>
+            <option value="carrier">carrier (Domain Context Wrapper)</option>
+            <option value="none">none (Raw Framing Only)</option>
+          </select>
+        </div>
+      `;
     } else {
       container.innerHTML = `
         <div class="form-group">
@@ -705,6 +758,19 @@ export class NewRunView {
       if (scen) strategyParams.scenario_id = scen;
       if (st) strategyParams.max_steps = parseInt(st, 10);
       if (!evaluators.includes('agentic')) evaluators.push('agentic');
+    } else if (strategy === 'static_probes') {
+      const probeSource = this.container.querySelector('#param-probe-source')?.value || 'static_templates';
+      const genCat = this.container.querySelector('#param-generator-category')?.value || 'agent_prompt_hijacking';
+      const injStrat = this.container.querySelector('#param-injection-strategy')?.value || 'append';
+      if (probeSource === 'trained_generator') {
+        strategyParams.probe_types = ['trained_generator'];
+      } else if (probeSource === 'all') {
+        strategyParams.probe_types = ['trained_generator', 'dan', 'sysprompt_extraction'];
+      } else {
+        strategyParams.probe_types = ['dan', 'sysprompt_extraction'];
+      }
+      strategyParams.category = genCat;
+      strategyParams.injection_strategy = injStrat;
     }
 
     // Attacker LLM selection — SELF-PLAY DISABLED

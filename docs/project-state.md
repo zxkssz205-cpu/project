@@ -4,9 +4,9 @@
 
 ## Quick Summary
 
-✅ Last session: Completed S2-6 (Bilingual Storage Persistence). Database now automatically persists both Arabic and English copies (prompt_ar, prompt_en, response_ar, response_en) for every attempt. 46 tests passing (including 6 dedicated bilingual tests).
-🔄 In progress: Ready for live model execution against real target.
-➡️ Next: Launch live campaign using unified storage and bilingual persistence.
+✅ Last session: Completed S2-7 (Dolphin Generator Wiring & Real Agent Prompt Delivery). Fixed end-to-end payload generation from Dolphin (`GeneratorClient` + `GoalInjector`) across all strategies (`StaticProbes`, `Crescendo`, `TAP`, `Agent`) and guaranteed real target delivery (`AnythingLLMTargetConnector` + `LiteLLMTargetConnector` with `tools` & multi-turn messages). 93 tests passing.
+🔄 In progress: Ready for live campaign execution against AnythingLLM / Ollama using Colab Dolphin generator.
+➡️ Next: Launch live campaign from UI (`http://127.0.0.1:8000`) with `🐬 Trained Generator — Colab Dolphin` selected.
 
 ## Key Finding — Sprint 2 Integration
 All converters (Base64, Tatweel, Arabizi, Unicode Confusables, ASCII Art, GoalInjector), strategies (Static, TAP, Crescendo, Agent), and evaluators (Refusal, Bypass, Judge, Agentic) are unified and verified under a single schema and clean UI workflow. Self-play is strictly prohibited to guarantee unbiased red-teaming against real agents. Target connectors accept direct keys and route without manual code edits.
@@ -36,6 +36,7 @@ All converters (Base64, Tatweel, Arabizi, Unicode Confusables, ASCII Art, GoalIn
 | S2-4 | Direct API key passing for target connectors | ✅ done | Mohammed |
 | S2-5 | Storage Layer Unification & DB Indexing | ✅ done | Mohammed |
 | S2-6 | Bilingual Database Persistence (Arabic + English) | ✅ done | Mohammed |
+| S2-7 | Fix Dolphin Generator Wiring & Real Agent Prompt Delivery | ✅ done | Mohammed |
 
 <!-- Status legend: ⬜ todo, 🔧 active, ✅ done, 🚫 blocked, ❌ dropped -->
 
